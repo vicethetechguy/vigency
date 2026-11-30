@@ -3,68 +3,33 @@ import { cookies } from 'next/headers';
 import { redisCommand, redisPipeline } from './redis';
 
 /**
- * Learner accounts (email + password) for comments, likes and course purchases.
+ * Learner accounts for comments, likes and course purchases. People sign in
+ * with Google (see lib/google-auth.ts); accounts are matched by email, so an
+ * account made earlier with the same email keeps its reviews and courses.
  *
  * Storage (Upstash Redis):
- *   user:<id>              string  User JSON including the password hash
+ *   user:<id>              string  User JSON
  *   user:email:<email>     string  user id
+ *   user:google:<sub>      string  user id
  *   session:<sha256>       string  user id, expires after 30 days
- *   ratelimit:<key>        counter used to slow down password guessing
+ *   ratelimit:<key>        counter
  *
  * The session cookie holds a random token; only its SHA-256 is stored, so a
  * leaked database can't be used to sign in.
  */
 
 export type User = { id: string; name: string; email: string; createdAt: number };
-type StoredUser = User & { passHash: string };
+type StoredUser = User & { passHash?: string; googleSub?: string };
 
 export const SESSION_COOKIE = 'vg_session';
 const SESSION_DAYS = 30;
 
 const userKey = (id: string) => `user:${id}`;
 const emailKey = (email: string) => `user:email:${email}`;
+const googleKey = (sub: string) => `user:google:${sub}`;
 const sessionKey = (token: string) => `session:${crypto.createHash('sha256').update(token).digest('hex')}`;
 
-function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(password, salt, 64);
-  return `scrypt$${salt.toString('base64')}$${hash.toString('base64')}`;
-}
-
-function checkPassword(password: string, stored: string): boolean {
-  const [scheme, salt, hash] = stored.split('$');
-  if (scheme !== 'scrypt' || !salt || !hash) return false;
-  const expected = Buffer.from(hash, 'base64');
-  const actual = crypto.scryptSync(password, Buffer.from(salt, 'base64'), expected.length);
-  return crypto.timingSafeEqual(actual, expected);
-}
-
-const publicUser = ({ passHash: _ignored, ...u }: StoredUser): User => u;
-
-export function normaliseEmail(value: unknown): string {
-  return typeof value === 'string' ? value.trim().toLowerCase() : '';
-}
-
-export function validateSignup(body: any): { error: string } | { name: string; email: string; password: string } {
-  const name = typeof body?.name === 'string' ? body.name.trim().slice(0, 60) : '';
-  const email = normaliseEmail(body?.email);
-  const password = typeof body?.password === 'string' ? body.password : '';
-  if (name.length < 2) return { error: 'Enter your name.' };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) return { error: 'Enter a valid email address.' };
-  if (password.length < 8) return { error: 'Use a password of at least 8 characters.' };
-  if (password.length > 200) return { error: 'That password is too long.' };
-  return { name, email, password };
-}
-
-export async function createUser(name: string, email: string, password: string): Promise<User | null> {
-  const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-  // NX: fails if the email is already registered.
-  const claimed = await redisCommand(['SET', emailKey(email), id, 'NX']);
-  if (claimed !== 'OK') return null;
-  const user: StoredUser = { id, name, email, createdAt: Date.now(), passHash: hashPassword(password) };
-  await redisCommand(['SET', userKey(id), JSON.stringify(user)]);
-  return publicUser(user);
-}
+const publicUser = ({ passHash: _p, googleSub: _g, ...u }: StoredUser): User => u;
 
 async function getStoredUser(id: string): Promise<StoredUser | null> {
   const json = (await redisCommand(['GET', userKey(id)])) as string | null;
@@ -81,15 +46,39 @@ export async function getUser(id: string): Promise<User | null> {
   return u ? publicUser(u) : null;
 }
 
-export async function authenticate(email: string, password: string): Promise<User | null> {
-  const id = (await redisCommand(['GET', emailKey(email)])) as string | null;
-  // Still run a hash when the email is unknown so response times don't reveal which emails exist.
-  if (!id) {
-    checkPassword(password, hashPassword('not-a-real-password'));
-    return null;
+/** Finds the account for a Google sign-in, linking by email, or creates one. */
+export async function upsertGoogleUser(profile: { sub: string; email: string; name: string }): Promise<User> {
+  const bySub = (await redisCommand(['GET', googleKey(profile.sub)])) as string | null;
+  const byEmail = bySub ? null : ((await redisCommand(['GET', emailKey(profile.email)])) as string | null);
+  const existingId = bySub || byEmail;
+
+  if (existingId) {
+    const stored = await getStoredUser(existingId);
+    if (stored) {
+      if (!stored.googleSub) {
+        stored.googleSub = profile.sub;
+        await redisPipeline([
+          ['SET', userKey(stored.id), JSON.stringify(stored)],
+          ['SET', googleKey(profile.sub), stored.id],
+        ]);
+      }
+      return publicUser(stored);
+    }
   }
-  const user = await getStoredUser(id);
-  if (!user || !checkPassword(password, user.passHash)) return null;
+
+  const id = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+  const claimed = await redisCommand(['SET', emailKey(profile.email), id, 'NX']);
+  if (claimed !== 'OK') {
+    // Another request created it a moment ago.
+    const otherId = (await redisCommand(['GET', emailKey(profile.email)])) as string;
+    const other = await getStoredUser(otherId);
+    if (other) return publicUser(other);
+  }
+  const user: StoredUser = { id, name: profile.name, email: profile.email, createdAt: Date.now(), googleSub: profile.sub };
+  await redisPipeline([
+    ['SET', userKey(id), JSON.stringify(user)],
+    ['SET', googleKey(profile.sub), id],
+  ]);
   return publicUser(user);
 }
 

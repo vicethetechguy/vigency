@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Montserrat, Space_Grotesk } from "next/font/google";
 import { MotionProvider } from "@/components/ui";
 import { StripeTransitionProvider } from "@/components/StripeTransition";
 import "./globals.css";
@@ -8,16 +8,20 @@ import "./vx.css";
 import "./admin.css";
 
 /*
- * BRAND FONT
- * Archivo (variable weight and width) — a bold, slightly wide grotesk closest
- * to the reference app UI among Google Fonts. Headings use a wider cut via
- * font-stretch in app/vx.css. To swap fonts, change this one import; the CSS
- * variables --font-body and --font-display in app/globals.css point at it.
+ * BRAND FONTS
+ * Headings: Space Grotesk. Body text, buttons and forms: Montserrat.
+ * app/globals.css maps them to --font-display and --font-body.
  */
-const brandFont = Archivo({
+const displayFont = Space_Grotesk({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-brand",
+  weight: ["500", "600", "700"],
+  variable: "--font-heading",
+  display: "swap",
+});
+const bodyFont = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-text",
   display: "swap",
 });
 
@@ -44,7 +48,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={brandFont.variable}>
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
       <body>
         <MotionProvider>
           <StripeTransitionProvider>{children}</StripeTransitionProvider>

@@ -201,12 +201,13 @@ export function Footer() {
   return (
     <footer className="vx-wrap vx-footer">
       <div className="vx-footer-card">
-        <div style={{ display: "grid", gap: 18, alignContent: "space-between" }}>
+        <div className="vx-footer-brand">
           <StripeLink href="/" className="vx-logo" aria-label="Vigency home"><Logo /></StripeLink>
           <h2 className="vx-footer-big">Learn it in <span className="vx-yellow">2 days.</span></h2>
-          <p className="vx-muted" style={{ maxWidth: "40ch" }}>
+          <p className="vx-footer-sub">
             AI skills that let you do in under two days what top professionals take one to three months to do.
           </p>
+          <StripeLink href="/courses" className="vx-btn vx-btn-yellow vx-btn-sm">Get a course</StripeLink>
         </div>
         <div className="vx-footer-cols">
           <div>

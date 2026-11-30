@@ -189,22 +189,27 @@ export function Landing({
             <span className="vx-eyebrow is-yellow">Explore</span>
             <h2 id="skills-title" className="vx-h2" style={{ marginTop: 10 }}>Five AI skills</h2>
           </div>
-          <p>Tap a skill to see everything Vigency learners have made with it.</p>
+          <p>Tap any skill card to open its page and see everything Vigency learners have made with it.</p>
         </div>
         <ul className="vx-skill-grid">
           {SKILLS.map((s) => {
             const Icon = SKILL_ICONS[s.slug];
+            const count = counts[s.slug] ?? 0;
             return (
-              <li key={s.slug} style={{ display: "contents" }}>
-                <StripeLink href={`/explore/${s.slug}`} className="vx-skill-tile">
+              <li key={s.slug} className={`vx-skill-cell is-${s.slug}`}>
+                <StripeLink href={`/explore/${s.slug}`} className="vx-skill-tile" aria-label={`Explore ${s.title}: ${count} projects`}>
                   <div className="vx-skill-top">
-                    <Icon size={22} aria-hidden="true" />
-                    <span className="vx-skill-count">{counts[s.slug] ?? 0} projects</span>
+                    <span className="vx-skill-icon"><Icon size={20} aria-hidden="true" /></span>
+                    <span className="vx-skill-count">{count} {count === 1 ? "project" : "projects"}</span>
                   </div>
                   <div>
                     <h3>{s.title}</h3>
                     <p style={{ marginTop: 8 }}>{s.items.join(" · ")}</p>
                   </div>
+                  <span className="vx-skill-cta" aria-hidden="true">
+                    Tap to explore
+                    <span className="vx-skill-arrow"><ArrowUpRight size={18} /></span>
+                  </span>
                 </StripeLink>
               </li>
             );

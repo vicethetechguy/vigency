@@ -39,10 +39,9 @@
 :where(.vx) h1, :where(.vx) h2, :where(.vx) h3, :where(.vx) h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 800;
-  font-stretch: 112%;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
   text-wrap: balance;
 }
 :where(.vx) p { margin: 0; }
@@ -95,7 +94,6 @@
   border-radius: 14px;
   font-size: 15px;
   font-weight: 700;
-  font-stretch: 105%;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.15s var(--ease);
@@ -109,6 +107,8 @@
 .vx-btn-dark { background: var(--panel-2); color: var(--text); }
 .vx-btn-dark:hover:not(:disabled) { background: var(--panel-3); }
 .vx-btn-block { width: 100%; }
+.vx-google-btn { min-height: 56px; background: #fff; color: #1f1f1f; gap: 12px; }
+.vx-google-btn:hover { background: #f1f1f1; }
 .vx-btn-sm { min-height: 40px; padding: 0 16px; font-size: 13.5px; border-radius: 12px; }
 
 .vx-chip {
@@ -234,8 +234,7 @@
   border-bottom: 1.5px solid rgba(14, 14, 16, 0.18);
   font-family: var(--font-display);
   font-size: clamp(40px, 9vw, 88px);
-  font-weight: 800;
-  font-stretch: 112%;
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1;
 }
@@ -276,11 +275,10 @@
   height: 44px;
   padding: 0 22px;
   font-weight: 700;
-  font-stretch: 110%;
   font-size: 15px;
   white-space: nowrap;
 }
-.vx-marquee-item b { font-family: var(--font-display); font-weight: 800; font-size: 17px; font-style: italic; }
+.vx-marquee-item b { font-family: var(--font-display); font-weight: 700; font-size: 17px; font-style: italic; }
 .vx-marquee-item .vx-avatar { width: 26px; height: 26px; font-size: 14px; background: var(--ink); }
 @keyframes vx-marquee { to { transform: translateX(-50%); } }
 
@@ -356,15 +354,15 @@
   text-align: center;
 }
 .vx-countdown div { display: grid; }
-.vx-countdown b { font-family: var(--font-display); font-size: 18px; font-weight: 800; line-height: 1; }
+.vx-countdown b { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1; }
 .vx-countdown span { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
 .vx-countdown small { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-bottom: 1px solid rgba(14, 14, 16, 0.3); padding-bottom: 6px; }
 .vx-feature-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 12px; padding: 18px; }
-.vx-feature-info h3 { font-size: clamp(30px, 1rem + 2.6vw, 44px); font-weight: 700; font-stretch: 100%; }
+.vx-feature-info h3 { font-size: clamp(30px, 1rem + 2.6vw, 44px); font-weight: 700; }
 .vx-price-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .vx-feature-info .vx-price-row { padding-right: 58px; }
 .vx-price { display: flex; align-items: baseline; gap: 8px; }
-.vx-price strong { font-family: var(--font-display); font-size: 24px; font-weight: 800; color: var(--yellow); }
+.vx-price strong { font-family: var(--font-display); font-size: 24px; font-weight: 700; color: var(--yellow); }
 .vx-price s, .vx-price span { font-size: 13px; color: var(--muted); }
 .vx-made-by { display: inline-flex; align-items: center; gap: 8px; align-self: start; justify-self: start; height: 38px; padding: 0 14px 0 4px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 12px; font-weight: 700; }
 .vx-made-by .vx-avatar { width: 30px; height: 30px; background: var(--ink); }
@@ -395,27 +393,62 @@
 .vx-corner span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow); color: var(--ink); }
 
 /* ---------- Skill tiles ---------- */
-.vx-skill-grid { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.vx-skill-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.vx-skill-cell { display: grid; }
 .vx-skill-tile {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 24px;
-  min-height: 190px;
-  padding: 18px;
+  gap: 22px;
+  min-height: 200px;
+  padding: 20px;
   border-radius: var(--r-lg);
-  background: var(--panel);
   overflow: hidden;
-  transition: transform 0.35s var(--ease), background-color 0.2s;
+  color: var(--ink);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
-.vx-skill-tile:hover { transform: translateY(-4px); background: var(--panel-2); }
-.vx-skill-tile:first-child { grid-column: 1 / -1; background: var(--yellow); color: var(--ink); }
-.vx-skill-tile:nth-child(4) { background: var(--purple); color: var(--ink); }
-.vx-skill-tile h3 { font-size: clamp(26px, 1rem + 1.8vw, 38px); }
-.vx-skill-tile p { font-size: 13px; opacity: 0.75; max-width: 34ch; }
+/* One Vigency brand colour per skill */
+.vx-skill-cell.is-graphics .vx-skill-tile { background: var(--yellow); }
+.vx-skill-cell.is-video .vx-skill-tile { background: var(--pink); }
+.vx-skill-cell.is-ebooks .vx-skill-tile { background: var(--purple); }
+.vx-skill-cell.is-automation .vx-skill-tile { background: var(--orange); }
+.vx-skill-cell.is-development .vx-skill-tile { background: linear-gradient(135deg, #f9c80e 0%, #ff6a2a 45%, #e91eae 100%); }
+.vx-skill-tile:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.7); }
+.vx-skill-tile:active { transform: scale(0.98); }
+.vx-skill-tile h3 { font-size: clamp(28px, 1rem + 1.8vw, 40px); }
+.vx-skill-tile p { font-size: 13px; font-weight: 500; opacity: 0.78; max-width: 34ch; }
 .vx-skill-top { display: flex; align-items: center; justify-content: space-between; }
-.vx-skill-count { font-size: 12px; font-weight: 700; opacity: 0.8; }
+.vx-skill-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(14, 14, 16, 0.12); }
+.vx-skill-count { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: rgba(14, 14, 16, 0.12); }
+.vx-skill-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px solid rgba(14, 14, 16, 0.18);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.vx-skill-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  transition: transform 0.35s var(--ease);
+  animation: vx-nudge 2.4s var(--ease) infinite;
+}
+.vx-skill-tile:hover .vx-skill-arrow { transform: rotate(45deg) scale(1.08); animation: none; }
+@keyframes vx-nudge {
+  0%, 70%, 100% { transform: translate(0, 0); }
+  80% { transform: translate(3px, -3px); }
+  90% { transform: translate(0, 0); }
+}
 
 /* ---------- Explore (reference screen 3) ---------- */
 .vx-explore-hero { padding-top: 18px; }
@@ -477,7 +510,7 @@
 .vx-project-card .vx-kind { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: var(--text); }
 .vx-project-title { position: absolute; top: 12px; left: 12px; z-index: 2; max-width: calc(100% - 70px); }
 .vx-project-blank { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 20px; }
-.vx-project-blank strong { font-family: var(--font-display); font-size: 26px; font-weight: 800; font-stretch: 110%; line-height: 1.05; }
+.vx-project-blank strong { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.05; }
 .vx-empty {
   display: grid;
   justify-items: center;
@@ -566,12 +599,12 @@
   background: var(--yellow);
   color: var(--ink);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .vx-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .vx-buy { display: grid; gap: 14px; padding: 20px; border-radius: var(--r-lg); background: var(--panel); border: 1px solid var(--line); }
 .vx-buy-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
-.vx-buy-price strong { font-family: var(--font-display); font-size: 34px; font-weight: 800; font-stretch: 110%; letter-spacing: -0.03em; }
+.vx-buy-price strong { font-family: var(--font-display); font-size: 34px; font-weight: 700; letter-spacing: -0.03em; }
 .vx-buy-price s { color: var(--muted); }
 .vx-buy-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .vx-buy small { color: var(--muted); font-size: 12.5px; }
@@ -579,7 +612,7 @@
 /* Ratings and reviews */
 .vx-rating { display: grid; gap: 18px; }
 .vx-rating-top { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
-.vx-rating-score strong { display: block; font-family: var(--font-display); font-size: 56px; font-weight: 800; line-height: 1; }
+.vx-rating-score strong { display: block; font-family: var(--font-display); font-size: 56px; font-weight: 700; line-height: 1; }
 .vx-rating-score span { font-size: 12.5px; color: var(--muted); }
 .vx-stars { display: inline-flex; gap: 2px; color: var(--yellow); }
 .vx-stars .is-off { color: var(--panel-3); }
@@ -642,7 +675,7 @@
 .vx-summary dd { margin: 0; font-weight: 600; text-align: right; }
 .vx-summary .is-total { background: var(--yellow); color: var(--ink); }
 .vx-summary .is-total dt { color: var(--ink); font-weight: 700; }
-.vx-summary .is-total dd { font-family: var(--font-display); font-size: 20px; font-weight: 800; }
+.vx-summary .is-total dd { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
 .vx-secure { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 
 /* ---------- Courses ---------- */
@@ -663,7 +696,7 @@
 .vx-facts dt { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .vx-facts dd { margin: 3px 0 0; font-size: 13.5px; font-weight: 600; }
 .vx-course-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.vx-status { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--yellow); color: var(--ink); justify-self: start; }
+.vx-status { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; background: var(--yellow); color: var(--ink); justify-self: start; }
 .vx-status.is-closing { background: var(--orange); }
 .vx-status.is-full { background: var(--panel-3); color: var(--muted); }
 
@@ -672,7 +705,7 @@
 .vx-how li { display: grid; gap: 30px; padding: 20px; border-radius: var(--r-lg); background: var(--panel); }
 .vx-how li:nth-child(2) { background: var(--yellow); color: var(--ink); }
 .vx-how li:nth-child(3) { background: var(--purple); color: var(--ink); }
-.vx-how b { font-family: var(--font-display); font-size: 14px; font-weight: 800; }
+.vx-how b { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
 .vx-how h3 { font-size: 26px; }
 .vx-how p { margin-top: 8px; font-size: 14px; opacity: 0.78; }
 
@@ -683,7 +716,7 @@
 .vx-quote footer strong { display: block; font-size: 14px; }
 .vx-quote footer a { color: var(--yellow); }
 .vx-score-band { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 22px; border-radius: var(--r-xl); background: var(--yellow); color: var(--ink); }
-.vx-score-band strong { font-family: var(--font-display); font-size: 64px; font-weight: 800; line-height: 1; }
+.vx-score-band strong { font-family: var(--font-display); font-size: 64px; font-weight: 700; line-height: 1; }
 .vx-score-band .vx-stars { color: var(--ink); }
 
 .vx-post-grid { display: grid; gap: 14px; }
@@ -719,7 +752,7 @@
 .vx-faq details p { padding: 0 20px 20px; color: var(--muted); line-height: 1.6; }
 
 /* ---------- Auth + dashboard ---------- */
-.vx-auth { display: grid; gap: 14px; padding-top: 18px; max-width: 1100px; margin: 0 auto; }
+.vx-auth { display: grid; gap: 14px; padding-top: 18px; max-width: 560px; margin: 0 auto; }
 .vx-auth-intro { display: grid; align-content: end; gap: 14px; min-height: 260px; padding: 24px; border-radius: var(--r-xl); background: var(--yellow); color: var(--ink); }
 .vx-auth-intro h1 { font-size: clamp(38px, 1rem + 4vw, 72px); }
 .vx-auth-card { display: grid; gap: 16px; padding: 22px; border-radius: var(--r-xl); background: var(--panel); }
@@ -747,24 +780,28 @@
 .vx-wait h3 { font-size: 24px; }
 .vx-wait ol { counter-reset: w; display: grid; gap: 10px; }
 .vx-wait li { counter-increment: w; display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 14px; line-height: 1.5; }
-.vx-wait li::before { content: counter(w); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--yellow); font-size: 12px; font-weight: 800; }
+.vx-wait li::before { content: counter(w); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--yellow); font-size: 12px; font-weight: 700; }
 .vx-wait .vx-btn { background: var(--ink); color: var(--yellow); }
 .vx-wait .vx-btn:hover { background: #000; }
 .vx-mini-count { display: flex; gap: 8px; }
 .vx-mini-count div { display: grid; min-width: 62px; padding: 10px; border-radius: 14px; background: var(--panel-2); text-align: center; }
-.vx-mini-count b { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1; }
+.vx-mini-count b { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1; }
 .vx-mini-count span { margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 
 /* ---------- Footer ---------- */
-.vx-footer { padding-top: 88px; padding-bottom: 20px; }
-.vx-footer-card { display: grid; gap: 22px; padding: 22px; border-radius: var(--r-xl); background: var(--panel); }
-.vx-footer-big { font-size: clamp(40px, 1rem + 5.6vw, 104px); }
-.vx-footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.vx-footer-cols h3 { margin-bottom: 10px; font-size: 12px; font-weight: 700; font-stretch: 100%; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.vx-footer-cols ul { display: grid; gap: 8px; }
-.vx-footer-cols a { font-weight: 600; transition: color 0.2s; }
+.vx-footer { padding-top: 96px; padding-bottom: 24px; }
+.vx-footer-card { display: grid; gap: 40px; padding: 28px 22px 22px; border-radius: var(--r-xl); background: var(--panel); }
+.vx-footer-brand { display: grid; gap: 16px; justify-items: start; align-content: start; }
+.vx-footer-brand .vx-logo { margin-left: -6px; }
+.vx-footer-big { font-size: clamp(30px, 1rem + 2.4vw, 46px); line-height: 1.05; }
+.vx-footer-sub { max-width: 38ch; font-size: 14px; line-height: 1.65; color: var(--muted); }
+.vx-footer-brand .vx-btn { margin-top: 4px; }
+.vx-footer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 20px; }
+.vx-footer-cols h3 { margin-bottom: 14px; font-family: var(--font-body); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; line-height: 1.3; text-transform: uppercase; color: var(--muted); }
+.vx-footer-cols ul { display: grid; gap: 12px; }
+.vx-footer-cols a { font-size: 14px; font-weight: 500; line-height: 1.3; color: #d9d9de; transition: color 0.2s; }
 .vx-footer-cols a:hover { color: var(--yellow); }
-.vx-footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.vx-footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 
 /* ---------- Zero Club section in the dark theme ---------- */
 .vx .zc-section {
@@ -780,7 +817,7 @@
 }
 .vx .zc-section::before { display: none; }
 .vx .zc-wrap { max-width: 1240px; }
-.vx .zc-title, .vx .zc-h3 { font-family: var(--font-display); font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; }
+.vx .zc-title, .vx .zc-h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
 .vx .zc-card { box-shadow: none; }
 .vx .zc-feature:hover { border-color: var(--yellow); }
 .vx .zc-btn-primary { background: var(--yellow); color: var(--ink); box-shadow: none; }
@@ -810,6 +847,7 @@
 @media (prefers-reduced-motion: reduce) {
   .vx-marquee-track { animation: none; }
   .vx-project-card img, .vx-skill-tile, .vx-menu-links a svg { transition: none; }
+  .vx-skill-arrow { animation: none; }
 }
 
 /* ==========================================================================
@@ -818,8 +856,8 @@
 @media (min-width: 600px) {
   .vx { --gutter: 24px; }
   .vx-project-grid { grid-template-columns: 1fr 1fr; }
-  .vx-skill-grid { grid-template-columns: repeat(3, 1fr); }
-  .vx-skill-tile:first-child { grid-column: span 2; }
+  .vx-skill-grid { grid-template-columns: 1fr 1fr; }
+  .vx-skill-cell.is-graphics { grid-column: 1 / -1; }
   .vx-course-grid, .vx-quote-grid, .vx-post-grid { grid-template-columns: 1fr 1fr; }
   .vx-footer-cols { grid-template-columns: repeat(4, 1fr); }
   .vx-sheet { left: 50%; right: auto; bottom: 50%; translate: -50% 50%; width: min(520px, calc(100vw - 32px)); border-radius: 28px; padding: 24px; }
@@ -836,21 +874,21 @@
   .vx-feature-stage { aspect-ratio: 4 / 4.6; }
   .vx-project-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .vx-skill-grid { grid-template-columns: repeat(6, 1fr); }
-  .vx-skill-tile { grid-column: span 2; min-height: 230px; }
-  .vx-skill-tile:first-child, .vx-skill-tile:nth-child(2) { grid-column: span 3; }
+  .vx-skill-cell { grid-column: span 2; }
+  .vx-skill-cell.is-graphics, .vx-skill-cell.is-video { grid-column: span 3; }
+  .vx-skill-tile { min-height: 250px; }
   .vx-course-grid { grid-template-columns: repeat(3, 1fr); }
   .vx-how { grid-template-columns: repeat(3, 1fr); }
   .vx-quote-grid { grid-template-columns: repeat(3, 1fr); }
   .vx-post-grid { grid-template-columns: repeat(3, 1fr); }
   .vx-project { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 32px; align-items: start; }
   .vx-project-media-col { position: sticky; top: 84px; }
-  .vx-auth { grid-template-columns: 1fr 1fr; padding-top: 30px; }
-  .vx-auth-intro { min-height: 560px; padding: 36px; }
+  .vx-auth { padding-top: 40px; }
   .vx-auth-card { align-content: center; padding: 36px; }
   .vx-dash { grid-template-columns: 340px minmax(0, 1fr); align-items: start; }
   .vx-dash-hello { position: sticky; top: 84px; }
   .vx-enrolled-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-  .vx-footer-card { grid-template-columns: 1.2fr 1fr; padding: 36px; gap: 36px; }
+  .vx-footer-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); padding: 44px; gap: 48px 56px; }
   .vx-footer-base { grid-column: 1 / -1; }
   .vx-faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; }
 }

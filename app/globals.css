@@ -9,9 +9,9 @@
 :root {
   color-scheme: light;
 
-  /* Type: Archivo everywhere (see app/layout.tsx) */
-  --font-body: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  /* Type: Space Grotesk headings, Montserrat body (see app/layout.tsx) */
+  --font-body: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
 
   /* Colour */
   --bg: #0e0e10; /* page background behind every page */
