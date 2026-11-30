@@ -31,7 +31,7 @@ export type PublicReview = Omit<Review, "userId"> & { workTitle?: string };
 
 const FAQ = [
   ["Do I need any experience?", "No. Every course starts from zero and shows you the AI workflow step by step, so you can follow along even if you’ve never designed, edited or coded before."],
-  ["Can I really learn a skill in under two days?", "You learn one focused AI workflow per course and use it to finish a real project. The goal isn’t to memorise theory; it’s to produce work a professional would take weeks to make."],
+  ["Will I really be able to do these tasks in under two days?", "Yes, that’s the point. Each course teaches you the AI workflow professionals use. Once you have it, work like a brand kit, an edited video ad, an ebook or a working web app takes you less than two days instead of one to three months."],
   ["How do I pay and join?", "Tap Get course, sign in, and pay securely with Paystack. Your dashboard then shows the course and the waiting room link to join before classes start."],
   ["Where do classes happen?", "Live on Zero Club. Your dashboard explains how to join and what to prepare."],
 ];
@@ -146,9 +146,9 @@ export function Landing({
     <Shell>
       <Marquee
         items={[
-          { text: "AI skills in under 2 days" },
+          { text: "Pro work in under 2 days" },
           ...SKILLS.map((s) => ({ text: s.title, seed: s.slug })),
-          { text: "Learn the workflow, ship the project" },
+          { text: "Months of work, done in days" },
         ]}
       />
 
@@ -252,7 +252,7 @@ export function Landing({
           {[
             ["01", "Explore the work", "Browse projects learners made with AI and pick the one you want to be able to make."],
             ["02", "Get the course", "Pay securely with Paystack. Your dashboard opens with the course and its waiting room."],
-            ["03", "Ship it in 2 days", "Join the live classes on Zero Club and finish with work you can post, sell or hand to a client."],
+            ["03", "Do it in under 2 days", "With the workflow in hand, finish tasks that take professionals months in less than two days: work you can post, sell or hand to a client."],
           ].map(([n, title, text]) => (
             <li key={n}>
               <b>{n}</b>
@@ -303,8 +303,8 @@ export function Landing({
             <h2 id="faq-title" className="vx-h2" style={{ marginTop: 10 }}>Questions people ask</h2>
           </div>
           <div className="vx-faq" style={{ marginTop: 20 }}>
-            {FAQ.map(([q, a], i) => (
-              <details key={q} open={i === 0}>
+            {FAQ.map(([q, a]) => (
+              <details key={q} name="vx-faq">
                 <summary>{q}<i aria-hidden="true"><Plus size={16} /></i></summary>
                 <p>{a}</p>
               </details>

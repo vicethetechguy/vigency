@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a live Vigency class on a laptop: a tutor on video, learners joining, and a flyer being designed">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9C80E"/>
+      <stop offset="0.45" stop-color="#FF6A2A"/>
+      <stop offset="0.78" stop-color="#E91EAE"/>
+      <stop offset="1" stop-color="#B05CFF"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F1F24"/>
+      <stop offset="1" stop-color="#121215"/>
+    </linearGradient>
+    <linearGradient id="flyer" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B05CFF"/>
+      <stop offset="1" stop-color="#E91EAE"/>
+    </linearGradient>
+    <clipPath id="tutorClip"><rect x="236" y="62" width="168" height="112" rx="10"/></clipPath>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#4A0D3F" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <!-- background -->
+  <rect width="640" height="280" fill="url(#bg)"/>
+  <circle cx="560" cy="40" r="120" fill="#fff" opacity="0.12"/>
+  <circle cx="70" cy="250" r="110" fill="#fff" opacity="0.10"/>
+  <path d="M0 210 C 140 170, 260 250, 400 215 S 600 190, 640 220 L640 280 L0 280 Z" fill="#4A0D3F" opacity="0.18"/>
+
+  <!-- sparkles -->
+  <g fill="#fff">
+    <path d="M118 52 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z" opacity="0.9"/>
+    <path d="M592 168 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" opacity="0.85"/>
+    <path d="M196 30 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" opacity="0.7"/>
+    <circle cx="520" cy="236" r="4" opacity="0.7"/>
+    <circle cx="150" cy="120" r="3" opacity="0.6"/>
+  </g>
+
+  <!-- laptop -->
+  <g filter="url(#soft)">
+    <rect x="214" y="40" width="320" height="196" rx="18" fill="#0E0E10"/>
+    <rect x="224" y="50" width="300" height="176" rx="12" fill="url(#screen)"/>
+    <path d="M176 236 h396 a10 10 0 0 1 -10 14 h-376 a10 10 0 0 1 -10 -14z" fill="#2A2A30"/>
+    <rect x="344" y="236" width="60" height="5" rx="2.5" fill="#0E0E10"/>
+  </g>
+
+  <!-- tutor video tile -->
+  <g clip-path="url(#tutorClip)">
+    <rect x="236" y="62" width="168" height="112" fill="#2C2C33"/>
+    <circle cx="380" cy="76" r="40" fill="#F9C80E" opacity="0.18"/>
+    <!-- person -->
+    <path d="M276 176 c4-30 22-44 44-44 s40 14 44 44z" fill="#B05CFF"/>
+    <path d="M300 140 c6 8 34 8 40 0 l-4 14 h-32z" fill="#8E3FE0"/>
+    <circle cx="320" cy="110" r="22" fill="#7A4A2E"/>
+    <path d="M296 108 c0-18 12-26 24-26 s25 8 25 24 c-6-6-16-10-26-10 s-17 6-23 12z" fill="#16171A"/>
+    <circle cx="312" cy="112" r="2.4" fill="#16171A"/>
+    <circle cx="328" cy="112" r="2.4" fill="#16171A"/>
+    <path d="M312 121 q8 6 16 0" stroke="#16171A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- headset mic -->
+    <path d="M298 112 q-2 16 14 18" stroke="#F9C80E" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="313" cy="130" r="3.2" fill="#F9C80E"/>
+  </g>
+  <rect x="244" y="154" width="64" height="14" rx="7" fill="#0E0E10" opacity="0.75"/>
+  <circle cx="253" cy="161" r="3" fill="#E91EAE"/>
+  <rect x="260" y="158.5" width="40" height="5" rx="2.5" fill="#fff" opacity="0.85"/>
+
+  <!-- design canvas with a flyer being made -->
+  <rect x="412" y="62" width="100" height="112" rx="10" fill="#1A1A1F"/>
+  <rect x="426" y="72" width="72" height="92" rx="6" fill="url(#flyer)"/>
+  <rect x="434" y="82" width="44" height="7" rx="3.5" fill="#F9C80E"/>
+  <rect x="434" y="94" width="56" height="5" rx="2.5" fill="#fff" opacity="0.9"/>
+  <rect x="434" y="103" width="38" height="5" rx="2.5" fill="#fff" opacity="0.7"/>
+  <circle cx="462" cy="134" r="16" fill="#F9C80E"/>
+  <path d="M455 134 l5 5 10 -11" stroke="#16171A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="434" y="152" width="30" height="7" rx="3.5" fill="#16171A"/>
+  <!-- cursor -->
+  <path d="M492 140 l0 22 6 -6 4 9 4 -2 -4 -9 8 0z" fill="#fff" stroke="#16171A" stroke-width="1.5" stroke-linejoin="round"/>
+
+  <!-- learner tiles -->
+  <g>
+    <rect x="236" y="182" width="52" height="34" rx="8" fill="#2C2C33"/>
+    <circle cx="262" cy="196" r="8" fill="#F2B48A"/>
+    <path d="M248 216 c2-8 7-11 14-11 s12 3 14 11z" fill="#E91EAE"/>
+    <rect x="294" y="182" width="52" height="34" rx="8" fill="#2C2C33"/>
+    <circle cx="320" cy="196" r="8" fill="#5A3622"/>
+    <path d="M306 216 c2-8 7-11 14-11 s12 3 14 11z" fill="#F9C80E"/>
+    <rect x="352" y="182" width="52" height="34" rx="8" fill="#2C2C33"/>
+    <circle cx="378" cy="196" r="8" fill="#C98A5E"/>
+    <path d="M364 216 c2-8 7-11 14-11 s12 3 14 11z" fill="#FF6A2A"/>
+    <rect x="412" y="182" width="100" height="34" rx="8" fill="#B05CFF"/>
+    <text x="462" y="204" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" fill="#16171A">+24 live</text>
+  </g>
+
+  <!-- chat bubbles -->
+  <g filter="url(#soft)">
+    <rect x="70" y="92" width="128" height="40" rx="14" fill="#fff"/>
+    <path d="M186 128 l14 10 -2 -14z" fill="#fff"/>
+    <circle cx="90" cy="112" r="10" fill="#F9C80E"/>
+    <text x="90" y="116.5" text-anchor="middle" font-size="12">🦊</text>
+    <rect x="106" y="104" width="78" height="6" rx="3" fill="#16171A" opacity="0.85"/>
+    <rect x="106" y="115" width="54" height="6" rx="3" fill="#16171A" opacity="0.35"/>
+
+    <rect x="546" y="96" width="74" height="34" rx="14" fill="#16171A"/>
+    <path d="M552 126 l-12 10 2 -14z" fill="#16171A"/>
+    <text x="583" y="118" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="13" font-weight="700" fill="#F9C80E">🔥 Wow!</text>
+  </g>
+
+  <!-- floating reactions -->
+  <g font-size="18">
+    <text x="556" y="72">💜</text>
+    <text x="170" y="74">✨</text>
+  </g>
+</svg>

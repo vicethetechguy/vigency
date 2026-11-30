@@ -305,7 +305,7 @@ export function Project({ work, course, related }: { work: Work; course: Course 
                   <GetCourseButton course={course} className="vx-btn vx-btn-yellow" />
                   <a href={COMMUNITY_URL} {...external} className="vx-btn vx-btn-line">Ask a question</a>
                 </div>
-                <small>Learn the exact workflow behind this project in under two days.</small>
+                <small>Learn the exact workflow behind this project, then make work like it in under two days.</small>
               </>
             ) : (
               <>

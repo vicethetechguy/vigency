@@ -21,6 +21,8 @@ export function ZeroClubSection() {
       <div className="zc-preview" aria-hidden="true">
         <div className="zc-card">
           <div className="zc-camp-banner">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/zero-club-live-class.svg" alt="" className="zc-camp-art" />
             <span className="zc-live"><i></i>Live class</span>
             <b>VIGENCY BOOTCAMP</b>
           </div>

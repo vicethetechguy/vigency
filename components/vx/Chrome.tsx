@@ -203,9 +203,9 @@ export function Footer() {
       <div className="vx-footer-card">
         <div className="vx-footer-brand">
           <StripeLink href="/" className="vx-logo" aria-label="Vigency home"><Logo /></StripeLink>
-          <h2 className="vx-footer-big">Learn it in <span className="vx-yellow">2 days.</span></h2>
+          <h2 className="vx-footer-big">Pro work in <span className="vx-yellow">under 2 days.</span></h2>
           <p className="vx-footer-sub">
-            AI skills that let you do in under two days what top professionals take one to three months to do.
+            AI skills that let you finish, in under two days, the tasks top professionals take one to three months to do.
           </p>
           <StripeLink href="/courses" className="vx-btn vx-btn-yellow vx-btn-sm">Get a course</StripeLink>
         </div>

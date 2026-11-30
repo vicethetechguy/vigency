@@ -6,7 +6,7 @@ import { publicCourses } from "@/lib/public-data";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Courses — Learn AI skills in under 2 days | Vigency",
+  title: "Courses — AI skills that get pro work done in under 2 days | Vigency",
   description: "Graphics, video, ebooks, automation and development courses. Pay securely with Paystack and join the waiting room from your dashboard.",
 };
 
