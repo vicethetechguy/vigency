@@ -14,56 +14,68 @@ export type PaymentRecord = {
   timestamp: number;
 }
 
-export async function redisCommand(command: unknown[]): Promise<any> {
-  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (!redisUrl || !redisToken) {
-    throw new Error('Redis credentials missing');
+/** Thrown when the Upstash database can't be used. `reason` is safe to log; it never includes the token. */
+export class StorageError extends Error {
+  constructor(public reason: 'missing_settings' | 'unauthorized' | 'unreachable' | 'command_failed', detail: string) {
+    super(`Redis ${reason}: ${detail}`);
+    this.name = 'StorageError';
   }
+}
 
-  const response = await fetch(redisUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${redisToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(command),
-  });
+function redisSettings(): { url: string; token: string } {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) {
+    throw new StorageError('missing_settings', `UPSTASH_REDIS_REST_URL ${url ? 'set' : 'missing'}, UPSTASH_REDIS_REST_TOKEN ${token ? 'set' : 'missing'}`);
+  }
+  return { url: url.replace(/\/$/, ''), token };
+}
 
+async function upstash(path: string, body: unknown): Promise<any> {
+  const { url, token } = redisSettings();
+  let response: Response;
+  try {
+    response = await fetch(`${url}${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+    });
+  } catch (error) {
+    throw new StorageError('unreachable', error instanceof Error ? error.message : String(error));
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw new StorageError('unauthorized', `HTTP ${response.status}: check UPSTASH_REDIS_REST_TOKEN matches this database`);
+  }
   if (!response.ok) {
-    throw new Error(`Redis command failed: ${response.status}`);
+    const text = await response.text().catch(() => '');
+    throw new StorageError('command_failed', `HTTP ${response.status} ${text.slice(0, 200)}`);
   }
+  return response.json();
+}
 
-  const data = await response.json() as { result?: any };
+export async function redisCommand(command: unknown[]): Promise<any> {
+  const data = (await upstash('', command)) as { result?: any; error?: string };
+  if (data.error) throw new StorageError('command_failed', data.error);
   return data.result;
 }
 
+/** Quick round trip, for the admin health check. */
+export async function redisPing(): Promise<{ ok: true } | { ok: false; reason: string; detail: string }> {
+  try {
+    const pong = await redisCommand(['PING']);
+    return pong === 'PONG' ? { ok: true } : { ok: false, reason: 'command_failed', detail: `unexpected reply ${String(pong)}` };
+  } catch (error) {
+    if (error instanceof StorageError) return { ok: false, reason: error.reason, detail: error.message };
+    return { ok: false, reason: 'unknown', detail: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 export async function redisPipeline(commands: unknown[][]): Promise<any[]> {
-  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (!redisUrl || !redisToken) {
-    throw new Error('Redis credentials missing');
-  }
-
-  const pipelineUrl = redisUrl.endsWith('/') ? `${redisUrl}pipeline` : `${redisUrl}/pipeline`;
-  
-  const response = await fetch(pipelineUrl, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${redisToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(commands),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Redis pipeline failed: ${response.status}`);
-  }
-
-  const data = await response.json() as { result: any; error?: string }[];
-  return data.map(d => d.result);
+  const data = (await upstash('/pipeline', commands)) as { result: any; error?: string }[];
+  const failed = data.find((d) => d.error);
+  if (failed) throw new StorageError('command_failed', failed.error!);
+  return data.map((d) => d.result);
 }
 
 export async function storePayment(payment: PaymentRecord): Promise<void> {

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { clientIp, rateLimit, sameOrigin, startSession, upsertAuthUser } from '@/lib/auth';
 import { verifySupabaseToken } from '@/lib/supabase-verify';
+import { StorageError } from '@/lib/redis';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,6 +27,14 @@ export async function POST(request: Request) {
     await startSession(user.id);
     return NextResponse.json({ user });
   } catch (error) {
+    if (error instanceof StorageError) {
+      // Supabase accepted the person; our own database is the problem. See the admin Settings tab.
+      console.error('Sign-in blocked: database unavailable', error.reason, error.message);
+      return NextResponse.json(
+        { error: 'Sign-in is temporarily unavailable on our side. Please try again in a few minutes.', code: `storage_${error.reason}` },
+        { status: 503 }
+      );
+    }
     console.error('Supabase session exchange failed', error);
     return NextResponse.json({ error: 'Could not sign you in. Try again.' }, { status: 500 });
   }

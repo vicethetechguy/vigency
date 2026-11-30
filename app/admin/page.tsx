@@ -13,6 +13,7 @@ import { WorksAdmin } from '@/components/admin/WorksAdmin';
 import { ReviewsAdmin } from '@/components/admin/ReviewsAdmin';
 import { BlogAdmin } from '@/components/admin/BlogAdmin';
 import { EnrollmentsAdmin } from '@/components/admin/EnrollmentsAdmin';
+import { SystemCheck } from '@/components/admin/SystemCheck';
 
 type Tab = 'works' | 'bootcamps' | 'blog' | 'reviews' | 'enrollments' | 'payments' | 'referrals' | 'settings';
 
@@ -348,6 +349,7 @@ export default function AdminPage() {
             <p>Read-only. To change these, update the environment variables with your hosting provider and redeploy.</p>
           </div>
         </div>
+        <SystemCheck password={password} />
         <div className="adm-settings">
           <div className="panel adm-pad">
             <span className="eyebrow">Admin contact</span>
