@@ -6,6 +6,7 @@ import { AlertTriangle, CalendarDays, ExternalLink, ImagePlus, Pencil, Plus, Ref
 import type { Bootcamp, BootcampStatus } from '@/lib/bootcamps';
 import { formatPrice, formatStartDate, hasStarted, imageUrl, STATUS_LABEL } from '@/lib/bootcamp-format';
 import { ACCEPTED_IMAGE, resizeImage } from '@/lib/resize-image';
+import { SKILLS, type SkillSlug } from '@/lib/skills';
 
 type FormState = {
   title: string;
@@ -17,6 +18,8 @@ type FormState = {
   price: string;
   originalPrice: string;
   registerUrl: string;
+  waitingRoomUrl: string;
+  skill: SkillSlug | '';
   status: BootcampStatus;
   /** data URL of a new picture, null to remove the current one, undefined to keep it */
   image?: string | null;
@@ -32,6 +35,8 @@ const EMPTY: FormState = {
   price: '',
   originalPrice: '',
   registerUrl: '',
+  waitingRoomUrl: '',
+  skill: '',
   status: 'open',
 };
 
@@ -101,7 +106,9 @@ export function BootcampsAdmin({ password }: { password: string }) {
       format: b.format,
       price: String(b.price),
       originalPrice: b.originalPrice ? String(b.originalPrice) : '',
-      registerUrl: b.registerUrl,
+      registerUrl: b.registerUrl ?? '',
+      waitingRoomUrl: b.waitingRoomUrl ?? '',
+      skill: b.skill ?? '',
       status: b.status,
     });
     setFormError('');
@@ -173,8 +180,8 @@ export function BootcampsAdmin({ password }: { password: string }) {
       <div className="adm-head">
         <div>
           <span className="eyebrow eyebrow-pink">Content</span>
-          <h1>Bootcamps</h1>
-          <p>Everything here except drafts is shown on the landing page, soonest first.</p>
+          <h1>Courses</h1>
+          <p>Courses people can buy. Everything except drafts shows on the site, soonest first.</p>
         </div>
         <div className="adm-head-actions">
           <button type="button" onClick={load} aria-label="Refresh" className="round-btn">
@@ -249,10 +256,23 @@ export function BootcampsAdmin({ password }: { password: string }) {
                   <input id="bc-original" type="number" inputMode="numeric" min={0} step={1} className="adm-input" value={form.originalPrice} onChange={(e) => set('originalPrice', e.target.value)} placeholder="50000" />
                   <p className="adm-hint">Shown crossed out next to the price, for discounts.</p>
                 </div>
+                <div className="adm-field">
+                  <label htmlFor="bc-skill" className="adm-label">Skill</label>
+                  <select id="bc-skill" className="adm-input" value={form.skill} onChange={(e) => set('skill', e.target.value as SkillSlug | '')}>
+                    <option value="">Not linked to a skill</option>
+                    {SKILLS.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
+                  </select>
+                  <p className="adm-hint">Projects in this skill show this course on their &ldquo;Get course&rdquo; button.</p>
+                </div>
+                <div className="adm-field">
+                  <label htmlFor="bc-wait" className="adm-label">Waiting room link</label>
+                  <input id="bc-wait" type="url" className="adm-input" value={form.waitingRoomUrl} onChange={(e) => set('waitingRoomUrl', e.target.value)} placeholder="https://chat.whatsapp.com/…" />
+                  <p className="adm-hint">Only learners who paid see this, on their dashboard. A WhatsApp group or Zero Club room.</p>
+                </div>
                 <div className="adm-field adm-full">
-                  <label htmlFor="bc-url" className="adm-label">Registration link</label>
-                  <input id="bc-url" type="url" className="adm-input" value={form.registerUrl} onChange={(e) => set('registerUrl', e.target.value)} placeholder="https://…" required />
-                  <p className="adm-hint">The Zero Form link students open when they tap Register.</p>
+                  <label htmlFor="bc-url" className="adm-label">Outside registration link (optional)</label>
+                  <input id="bc-url" type="url" className="adm-input" value={form.registerUrl} onChange={(e) => set('registerUrl', e.target.value)} placeholder="https://…" />
+                  <p className="adm-hint">Not needed any more: people pay on the site with Paystack. Keep an old Zero Form link here for reference if you like.</p>
                 </div>
                 <div className="adm-field adm-full">
                   <label htmlFor="bc-status" className="adm-label">Status</label>
@@ -335,7 +355,11 @@ export function BootcampsAdmin({ password }: { password: string }) {
                       <p>
                         Starts {formatStartDate(b.startDate)}
                         {b.duration && ` · ${b.duration}`} · {formatPrice(b.price)}
+                        {b.skill ? ` · ${SKILLS.find((s) => s.slug === b.skill)?.title}` : ''}
                       </p>
+                      {!b.waitingRoomUrl && b.status !== 'draft' && (
+                        <p className="adm-warn"><AlertTriangle size={14} /> No waiting room link yet. Paying learners will be pointed to the community instead.</p>
+                      )}
                       {started && (
                         <p className="adm-warn">
                           <AlertTriangle size={14} /> Start date has passed. Update it, mark it fully booked or delete it.
@@ -353,9 +377,11 @@ export function BootcampsAdmin({ password }: { password: string }) {
                       </>
                     ) : (
                       <>
-                        <a href={b.registerUrl} target="_blank" rel="noopener noreferrer" className="round-btn round-sm" aria-label={`Open registration link for ${b.title}`}>
-                          <ExternalLink size={14} />
-                        </a>
+                        {b.waitingRoomUrl && (
+                          <a href={b.waitingRoomUrl} target="_blank" rel="noopener noreferrer" className="round-btn round-sm" aria-label={`Open the waiting room for ${b.title}`}>
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
                         <button type="button" onClick={() => startEdit(b)} className="btn btn-outline btn-sm-adm">
                           <Pencil size={14} /> Edit
                         </button>

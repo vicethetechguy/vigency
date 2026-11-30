@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import { redisCommand, redisPipeline } from './redis';
+import { isSkillSlug, type SkillSlug } from './skills';
+import { toCourse, type Course } from './courses';
 
 /**
  * Upcoming bootcamps shown on the landing page and managed from /admin.
@@ -22,7 +24,12 @@ export type Bootcamp = {
   format: string; // e.g. "Live online on Zero Club"
   price: number; // NGN, 0 = free
   originalPrice?: number; // NGN, shown struck through when higher than price
-  registerUrl: string;
+  /** Optional outside registration link (e.g. a Zero Form). Purchases now happen on the site. */
+  registerUrl?: string;
+  /** Which skill track this course teaches. Links it to that skill's projects. */
+  skill?: SkillSlug;
+  /** Shown to learners only after they pay: WhatsApp group, Zero Club room, etc. */
+  waitingRoomUrl?: string;
   status: BootcampStatus;
   hasImage: boolean;
   createdAt: number;
@@ -57,6 +64,8 @@ export function parseBootcampInput(body: any): { error: string } | { input: Boot
   const schedule = clean(body?.schedule, 80);
   const format = clean(body?.format, 60);
   const registerUrl = clean(body?.registerUrl, 500);
+  const waitingRoomUrl = clean(body?.waitingRoomUrl, 500);
+  const skill = isSkillSlug(body?.skill) ? (body.skill as SkillSlug) : undefined;
   const status = BOOTCAMP_STATUSES.includes(body?.status) ? (body.status as BootcampStatus) : 'draft';
   const price = toNumber(body?.price);
   const originalPrice = toNumber(body?.originalPrice);
@@ -64,11 +73,16 @@ export function parseBootcampInput(body: any): { error: string } | { input: Boot
   if (!title) return { error: 'Add a bootcamp name.' };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: 'Choose a start date.' };
   if (price === undefined) return { error: 'Enter a price in naira. Use 0 for a free bootcamp.' };
-  try {
-    const url = new URL(registerUrl);
-    if (url.protocol !== 'https:') throw new Error();
-  } catch {
-    return { error: 'Registration link must be a full https:// link, such as your Zero Form link.' };
+  for (const [value, label] of [
+    [registerUrl, 'Registration link'],
+    [waitingRoomUrl, 'Waiting room link'],
+  ] as const) {
+    if (!value) continue;
+    try {
+      if (new URL(value).protocol !== 'https:') throw new Error();
+    } catch {
+      return { error: `${label} must be a full https:// link.` };
+    }
   }
 
   let image: string | null | undefined = undefined;
@@ -93,7 +107,9 @@ export function parseBootcampInput(body: any): { error: string } | { input: Boot
       format,
       price,
       originalPrice: originalPrice && originalPrice > price ? originalPrice : undefined,
-      registerUrl,
+      registerUrl: registerUrl || undefined,
+      waitingRoomUrl: waitingRoomUrl || undefined,
+      skill,
       status,
       image,
     },
@@ -125,6 +141,11 @@ export async function listBootcamps(): Promise<Bootcamp[]> {
 /** What the landing page shows: everything except drafts, soonest first. */
 export async function getPublishedBootcamps(): Promise<Bootcamp[]> {
   return (await listBootcamps()).filter((b) => b.status !== 'draft');
+}
+
+/** Published courses with private fields (waiting room link) removed. Use this for anything public. */
+export async function getPublicCourses(): Promise<Course[]> {
+  return (await getPublishedBootcamps()).map(toCourse);
 }
 
 export async function getBootcamp(id: string): Promise<Bootcamp | null> {

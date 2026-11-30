@@ -1,21 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { MotionProvider } from "@/components/ui";
 import { StripeTransitionProvider } from "@/components/StripeTransition";
 import "./globals.css";
 import "./landing.css";
-import "./skills.css";
+import "./vx.css";
 import "./admin.css";
 
 /*
  * BRAND FONT
- * Poppins, the typeface used in the Spyda app, is used everywhere: body text,
- * headings and buttons. The CSS variables --font-body and --font-display in
- * app/globals.css both point at it.
+ * Archivo (variable weight and width) — a bold, slightly wide grotesk closest
+ * to the reference app UI among Google Fonts. Headings use a wider cut via
+ * font-stretch in app/vx.css. To swap fonts, change this one import; the CSS
+ * variables --font-body and --font-display in app/globals.css point at it.
  */
-const brandFont = Poppins({
+const brandFont = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  axes: ["wdth"],
   variable: "--font-brand",
   display: "swap",
 });
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Vigency — Months of pro work, done in under 2 days",
     description:
-      "AI skills bootcamps in Graphics, Video, Ebooks, Automation and Development. Learn the workflow, ship a real project.",
+      "AI skills courses in Graphics, Video, Ebooks, Automation and Development. Explore real projects, then get the course that teaches them.",
     images: ["/assets/design-collage.png"],
   },
 };
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f4f4f1",
+  themeColor: "#0e0e10",
 };
 
 export default function RootLayout({

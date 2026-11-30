@@ -28,6 +28,12 @@ export type Work = {
   mediaUrl?: string;
   /** Who made it, e.g. a learner's name. Optional. */
   credit?: string;
+  /** "How it was done": one step per line. */
+  process?: string;
+  /** AI tools used, comma separated. */
+  tools?: string;
+  /** The course (bootcamp id) that teaches this. Falls back to an open course of the same skill. */
+  courseId?: string;
   hasImage: boolean;
   featured: boolean;
   published: boolean;
@@ -59,6 +65,9 @@ export function parseWorkInput(body: any, hadImage = false): { error: string } |
   const credit = clean(body?.credit, 60);
   const kind = (WORK_KINDS as readonly string[]).includes(body?.kind) ? (body.kind as WorkKind) : 'image';
   const mediaUrl = clean(body?.mediaUrl, 600);
+  const processText = clean(body?.process, 2000);
+  const tools = clean(body?.tools, 200);
+  const courseId = clean(body?.courseId, 40);
 
   if (!title) return { error: 'Give the work a title.' };
   if (mediaUrl) {
@@ -96,6 +105,9 @@ export function parseWorkInput(body: any, hadImage = false): { error: string } |
       kind,
       mediaUrl: mediaUrl || undefined,
       credit: credit || undefined,
+      process: processText || undefined,
+      tools: tools || undefined,
+      courseId: courseId || undefined,
       featured: Boolean(body?.featured),
       published: body?.published !== false,
       image,
@@ -135,6 +147,11 @@ export async function getWorkCounts(): Promise<Partial<Record<SkillSlug, number>
   const counts: Partial<Record<SkillSlug, number>> = {};
   for (const w of await listWorks()) if (w.published) counts[w.skill] = (counts[w.skill] ?? 0) + 1;
   return counts;
+}
+
+export async function getPublishedWork(id: string): Promise<Work | null> {
+  const w = await getWork(id);
+  return w && w.published ? w : null;
 }
 
 export async function getWork(id: string): Promise<Work | null> {

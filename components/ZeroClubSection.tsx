@@ -41,7 +41,7 @@ export function ZeroClubSection() {
             <h5>Your cohort</h5>
             <p>Chat, files and announcements</p>
             <div className="zc-avatars">
-              <span style={{ background: "#E91EAE" }}>A</span><span style={{ background: "#16171a" }}>T</span><span style={{ background: "#B05CFF" }}>K</span><span style={{ background: "#FF6A2A" }}>+</span>
+              <span style={{ background: "#E91EAE" }}>🦊</span><span style={{ background: "#F9C80E" }}>🐼</span><span style={{ background: "#B05CFF" }}>🦄</span><span style={{ background: "#FF6A2A" }}>🐙</span>
             </div>
           </div>
           <div className="zc-card">

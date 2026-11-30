@@ -4,27 +4,33 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowUpRight, Asterisk, CalendarDays, CreditCard, Eye, EyeOff, Gift, Images, Lock,
+  ArrowUpRight, Asterisk, CalendarDays, CreditCard, Eye, EyeOff, FileText, Gift, GraduationCap, Images, Lock, MessageCircle,
   LogOut, RefreshCw, Settings, Ticket, TrendingUp, Users,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import { BootcampsAdmin } from '@/components/admin/BootcampsAdmin';
 import { WorksAdmin } from '@/components/admin/WorksAdmin';
+import { ReviewsAdmin } from '@/components/admin/ReviewsAdmin';
+import { BlogAdmin } from '@/components/admin/BlogAdmin';
+import { EnrollmentsAdmin } from '@/components/admin/EnrollmentsAdmin';
 
-type Tab = 'works' | 'bootcamps' | 'payments' | 'referrals' | 'settings';
+type Tab = 'works' | 'bootcamps' | 'blog' | 'reviews' | 'enrollments' | 'payments' | 'referrals' | 'settings';
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: typeof Images }[] }[] = [
   {
     group: 'Content',
     items: [
       { id: 'works', label: 'Works', icon: Images },
-      { id: 'bootcamps', label: 'Bootcamps', icon: CalendarDays },
+      { id: 'bootcamps', label: 'Courses', icon: CalendarDays },
+      { id: 'blog', label: 'Blog', icon: FileText },
+      { id: 'reviews', label: 'Comments', icon: MessageCircle },
     ],
   },
   {
     group: 'Business',
     items: [
-      { id: 'payments', label: 'Payments', icon: CreditCard },
+      { id: 'enrollments', label: 'Enrolments', icon: GraduationCap },
+      { id: 'payments', label: 'Spyda payments', icon: CreditCard },
       { id: 'referrals', label: 'Referrals', icon: Users },
       { id: 'settings', label: 'Settings', icon: Settings },
     ],
@@ -110,7 +116,7 @@ export default function AdminPage() {
   };
 
   const fetchData = async () => {
-    if (activeTab === 'works' || activeTab === 'bootcamps') return; // these tabs load their own data
+    if (activeTab !== 'payments' && activeTab !== 'referrals') return; // the other tabs load their own data
     setIsLoadingData(true);
     const headers = { 'x-admin-password': password };
     try {
@@ -202,7 +208,7 @@ export default function AdminPage() {
           <div className="adm-head">
             <div>
               <span className="eyebrow eyebrow-pink">Business</span>
-              <h1>Payments</h1>
+              <h1>Spyda payments</h1>
               <p>Refreshes every 30 seconds while this tab is open.</p>
             </div>
             <div className="adm-head-actions">
@@ -412,6 +418,15 @@ export default function AdminPage() {
           )}
           {activeTab === 'bootcamps' && (
             <Page key="bootcamps" id="bootcamps"><BootcampsAdmin password={password} /></Page>
+          )}
+          {activeTab === 'blog' && (
+            <Page key="blog" id="blog"><BlogAdmin password={password} /></Page>
+          )}
+          {activeTab === 'reviews' && (
+            <Page key="reviews" id="reviews"><ReviewsAdmin password={password} /></Page>
+          )}
+          {activeTab === 'enrollments' && (
+            <Page key="enrollments" id="enrollments"><EnrollmentsAdmin password={password} /></Page>
           )}
           {activeTab === 'payments' && renderPayments()}
           {activeTab === 'referrals' && renderReferrals()}

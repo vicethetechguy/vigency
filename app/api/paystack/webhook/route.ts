@@ -13,6 +13,7 @@ import {
   releasePaymentReference,
 } from "@/lib/webhook-dedup";
 import { generateSpydaCoupon } from "@/lib/spyda";
+import { COURSE_PRODUCT, confirmCoursePayment } from "@/lib/course-payments";
 import { storePayment } from "@/lib/redis";
 import {
   lookupReferrer,
@@ -65,6 +66,14 @@ export async function POST(request: Request) {
 
   const transaction = payload.data;
   const metadata = transaction?.metadata;
+
+  // Course purchases: re-verify with Paystack and enrol (the dashboard redirect does the same; both are idempotent).
+  if ((metadata as { product_type?: string } | undefined)?.product_type === COURSE_PRODUCT) {
+    if (!transaction?.reference) return NextResponse.json({ error: "Missing reference." }, { status: 400 });
+    const result = await confirmCoursePayment(transaction.reference);
+    if (!result.ok) console.error("Course webhook could not enrol", transaction.reference, result.reason);
+    return NextResponse.json({ received: true });
+  }
 
   if (
     transaction?.status !== "success" ||

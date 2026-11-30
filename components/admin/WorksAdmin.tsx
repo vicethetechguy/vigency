@@ -17,6 +17,9 @@ type FormState = {
   description: string;
   credit: string;
   mediaUrl: string;
+  process: string;
+  tools: string;
+  courseId: string;
   featured: boolean;
   published: boolean;
   /** data URL of a new picture, null to remove the current one, undefined to keep it */
@@ -31,6 +34,9 @@ const emptyForm = (skill: SkillSlug): FormState => ({
   description: '',
   credit: '',
   mediaUrl: '',
+  process: '',
+  tools: '',
+  courseId: '',
   featured: false,
   published: true,
 });
@@ -64,6 +70,14 @@ export function WorksAdmin({ password }: { password: string }) {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const [courses, setCourses] = useState<{ id: string; title: string; skill?: SkillSlug }[]>([]);
+
+  useEffect(() => {
+    fetch('/api/admin/bootcamps', { headers: { 'x-admin-password': password } })
+      .then((r) => (r.ok ? r.json() : { bootcamps: [] }))
+      .then((d) => setCourses(d.bootcamps || []))
+      .catch(() => null);
+  }, [password]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -121,6 +135,9 @@ export function WorksAdmin({ password }: { password: string }) {
         description: w.description,
         credit: w.credit ?? '',
         mediaUrl: w.mediaUrl ?? '',
+        process: w.process ?? '',
+        tools: w.tools ?? '',
+        courseId: w.courseId ?? '',
         featured: w.featured,
         published: w.published,
       }
@@ -307,6 +324,27 @@ export function WorksAdmin({ password }: { password: string }) {
                   <label htmlFor="w-url" className="adm-label">{link.label}</label>
                   <input id="w-url" type="url" className="adm-input" value={form.mediaUrl} onChange={(e) => set('mediaUrl', e.target.value)} placeholder={link.placeholder} required={form.kind === 'video' || form.kind === 'link'} />
                   <p className="adm-hint">{link.hint}</p>
+                </div>
+
+                <div className="adm-field adm-full">
+                  <label htmlFor="w-process" className="adm-label">How it was done</label>
+                  <textarea id="w-process" className="adm-input adm-textarea" value={form.process} onChange={(e) => set('process', e.target.value)} placeholder={'Wrote the brief and brand colours into the prompt system\nGenerated 4 layouts and picked the strongest\nFixed the text and exported for Instagram'} maxLength={2000} />
+                  <p className="adm-hint">One step per line. Shown as numbered steps on the project page.</p>
+                </div>
+
+                <div className="adm-field">
+                  <label htmlFor="w-tools" className="adm-label">AI tools used (optional)</label>
+                  <input id="w-tools" className="adm-input" value={form.tools} onChange={(e) => set('tools', e.target.value)} placeholder="ChatGPT, Midjourney, Canva" maxLength={200} />
+                  <p className="adm-hint">Separate with commas.</p>
+                </div>
+
+                <div className="adm-field">
+                  <label htmlFor="w-course" className="adm-label">Course it sells</label>
+                  <select id="w-course" className="adm-input" value={form.courseId} onChange={(e) => set('courseId', e.target.value)}>
+                    <option value="">Automatic: an open {skill.title.toLowerCase()} course</option>
+                    {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                  </select>
+                  <p className="adm-hint">The &ldquo;Get course&rdquo; button on this project.</p>
                 </div>
 
                 <div className="adm-field">
