@@ -4,7 +4,7 @@ import { redisCommand, redisPipeline } from './redis';
 
 /**
  * Learner accounts for comments, likes and course purchases. People sign in
- * or sign up with Supabase Auth (email + password, or Google through Supabase);
+ * or sign up with Supabase Auth (email + password);
  * the server checks the Supabase token and links it to an account here by
  * email, so an account made earlier with the same email keeps its reviews and courses.
  *

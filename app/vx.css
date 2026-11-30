@@ -107,10 +107,6 @@
 .vx-btn-dark { background: var(--panel-2); color: var(--text); }
 .vx-btn-dark:hover:not(:disabled) { background: var(--panel-3); }
 .vx-btn-block { width: 100%; }
-.vx-google-btn { min-height: 56px; background: #fff; color: #1f1f1f; gap: 12px; }
-.vx-google-btn:hover { background: #f1f1f1; }
-.vx-or { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.vx-or::before, .vx-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .vx-link-btn { padding: 2px 0; border: 0; background: none; color: var(--yellow); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .vx-btn-sm { min-height: 40px; padding: 0 16px; font-size: 13.5px; border-radius: 12px; }
 
