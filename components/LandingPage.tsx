@@ -2,81 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Asterisk,
-  BookOpen,
-  Clapperboard,
-  Code2,
-  Menu,
-  Minus,
-  Palette,
-  Plus,
-  Workflow,
-  X,
-} from "lucide-react";
-import { Logo } from "./ui";
+import { ArrowDown, ArrowUpRight, Minus, Plus } from "lucide-react";
 import { ZeroClubSection } from "./ZeroClubSection";
 import { BootcampsSection } from "./BootcampsSection";
+import { COMMUNITY_URL as community, external, SiteFooter, SiteHeader, Spark } from "./SiteChrome";
+import { StripeLink } from "./StripeTransition";
+import { SKILL_ICONS } from "./skillIcons";
+import { SKILLS, type SkillSlug, type SkillTone as Tone } from "@/lib/skills";
 import type { Bootcamp } from "@/lib/bootcamps";
 
-const community = "https://chat.whatsapp.com/FE1MVRwyBZf2zyQucuEkf1";
-const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 const year = new Date().getFullYear();
-
-const navLinks = [
-  ["Skills", "skills"],
-  ["Bootcamps", "bootcamps"],
-  ["How it works", "how-it-works"],
-  ["Zero Club", "zero-club"],
-  ["FAQs", "faq"],
-] as const;
-
-type Tone = "pink" | "plum" | "gray" | "ink";
-
-const skills: { n: string; title: string; icon: typeof Palette; items: string[]; tone: Tone; text: string }[] = [
-  {
-    n: "01",
-    title: "Graphics",
-    icon: Palette,
-    items: ["Graphic design", "Motion design", "Web design"],
-    tone: "pink",
-    text: "Flyers, brand kits, animated posts and full web layouts from a single prompt system.",
-  },
-  {
-    n: "02",
-    title: "Video",
-    icon: Clapperboard,
-    items: ["AI video creation", "Video editing"],
-    tone: "gray",
-    text: "Generate scenes, voice and b-roll with AI, then cut them into ads and reels that hold attention.",
-  },
-  {
-    n: "03",
-    title: "Ebooks",
-    icon: BookOpen,
-    items: ["Ebook creation"],
-    tone: "gray",
-    text: "Research, write, design and package an ebook that's ready to sell or give away.",
-  },
-  {
-    n: "04",
-    title: "Automation",
-    icon: Workflow,
-    items: ["AI agents", "Workflow automation"],
-    tone: "ink",
-    text: "Connect your apps and let AI handle the repetitive work: replies, reports, follow-ups.",
-  },
-  {
-    n: "05",
-    title: "Development",
-    icon: Code2,
-    items: ["Websites", "Web apps", "Dapps", "Mobile apps"],
-    tone: "plum",
-    text: "Describe what you want, then build, test and ship real products with AI as your pair programmer.",
-  },
-];
 
 const compressed = [
   { what: "Brand identity and motion pack", tone: "pink" as Tone },
@@ -137,69 +72,19 @@ function Notch({ href, label }: { href: string; label: string }) {
   );
 }
 
-function Spark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`spark ${className}`} aria-hidden="true">
-      <Asterisk size={18} strokeWidth={2.5} />
-    </span>
-  );
-}
-
-export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
+export function LandingPage({
+  bootcamps = [],
+  workCounts = {},
+}: {
+  bootcamps?: Bootcamp[];
+  workCounts?: Partial<Record<SkillSlug, number>>;
+}) {
   useScrollReveal();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
 
   return (
     <main className="site" id="top">
-      {/* ---------- Header ---------- */}
-      <header className={`site-header${menuOpen ? " is-open" : ""}`}>
-        <div className="wrap header-bar">
-          <a href="#top" className="logo-chip" aria-label="Vigency home">
-            <Logo />
-          </a>
-          <nav className="header-nav" aria-label="Main">
-            {navLinks.map(([label, id]) => (
-              <a key={id} href={`#${id}`}>{label}</a>
-            ))}
-          </nav>
-          <div className="header-actions">
-            <a href="#bootcamps" className="pill pill-line">AI bootcamps</a>
-            <a href={community} {...external} className="pill pill-ink">Join community</a>
-          </div>
-          <button
-            type="button"
-            className="menu-button"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-        <div id="mobile-menu" className="mobile-menu" hidden={!menuOpen}>
-          <nav className="wrap" aria-label="Mobile">
-            {navLinks.map(([label, id]) => (
-              <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>
-            ))}
-            <a href={community} {...external} className="btn btn-ink btn-block" onClick={() => setMenuOpen(false)}>
-              Join community <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader home />
 
       {/* ---------- Hero ---------- */}
       <section className="wrap hero" aria-labelledby="hero-title">
@@ -256,21 +141,31 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
       {/* ---------- Skills ---------- */}
       <section className="section wrap skills" id="skills" aria-labelledby="skills-title">
         <ul className="skill-grid" data-reveal>
-          {skills.map((s) => (
-            <li key={s.n} className={`tile tile-${s.tone} skill`}>
-              <div className="skill-top">
-                <span className="skill-n">{s.n}</span>
-                <s.icon size={20} aria-hidden="true" />
-              </div>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-              <ul className="chips" aria-label={`${s.title} skills`}>
-                {s.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {SKILLS.map((s) => {
+            const Icon = SKILL_ICONS[s.slug];
+            const count = workCounts[s.slug] ?? 0;
+            return (
+              <li key={s.slug} className={`tile tile-${s.tone} skill`}>
+                <StripeLink href={`/skills/${s.slug}`} className="skill-link" aria-label={`${s.title}: see the work`}>
+                  <div className="skill-top">
+                    <span className="skill-n">{s.n}</span>
+                    <Icon size={20} aria-hidden="true" />
+                  </div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <ul className="chips" aria-label={`${s.title} skills`}>
+                    {s.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                  <span className="skill-cta">
+                    {count > 0 ? `See ${count} ${count === 1 ? "work" : "works"}` : "See the work"}
+                    <span className="skill-cta-arrow" aria-hidden="true"><ArrowUpRight size={16} /></span>
+                  </span>
+                </StripeLink>
+              </li>
+            );
+          })}
           <li className="skill-spark">
             <Spark />
           </li>
@@ -419,57 +314,7 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
         </div>
       </section>
 
-      {/* ---------- Footer ---------- */}
-      <footer className="wrap site-footer">
-        <div className="footer-card">
-          <div className="footer-panel">
-            <a href="#top" className="footer-logo" aria-label="Back to top">
-              <Logo />
-            </a>
-            <span className="badge-round badge-pink">AI<br />skills</span>
-            <div className="footer-photo">
-              <Image src="/assets/students-campus.jpg" alt="" fill sizes="(max-width: 900px) 60vw, 22vw" className="cover mono" />
-            </div>
-          </div>
-
-          <div className="footer-main">
-            <nav className="footer-nav" aria-label="Footer">
-              {navLinks.map(([label, id]) => (
-                <a key={id} href={`#${id}`}>{label}</a>
-              ))}
-            </nav>
-            <div className="footer-head">
-              <h2>Build your<br />AI skill stack</h2>
-              <Spark />
-            </div>
-            <div className="footer-tiles">
-              <div className="tile tile-pink">
-                <span className="skill-n">01</span>
-                <h3>Skills</h3>
-                <ul>
-                  {skills.map((s) => (
-                    <li key={s.n}><a href="#skills">{s.title}</a></li>
-                  ))}
-                </ul>
-              </div>
-              <div className="tile tile-gray">
-                <span className="skill-n">02</span>
-                <h3>Community</h3>
-                <ul>
-                  <li><a href={community} {...external}>WhatsApp community</a></li>
-                  <li><a href="https://www.zeroclubs.xyz" {...external}>Zero Club</a></li>
-                  <li><a href="#bootcamps">Upcoming bootcamps</a></li>
-                  <li><a href="#faq">FAQs</a></li>
-                </ul>
-              </div>
-            </div>
-            <div className="footer-base">
-              <span>&copy; {year} Vigency. AI skills for the next generation of professionals.</span>
-              <a href="#top">Back to top</a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter home />
     </main>
   );
 }

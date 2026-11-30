@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight } from "next/font/google";
+import { Poppins } from "next/font/google";
 import { MotionProvider } from "@/components/ui";
+import { StripeTransitionProvider } from "@/components/StripeTransition";
 import "./globals.css";
 import "./landing.css";
+import "./skills.css";
+import "./admin.css";
 
 /*
  * BRAND FONT
- * Inter Tight is used everywhere: body text, headings and buttons.
- * Headings use light weights (500) with tight tracking for the editorial,
- * bento-card look. The CSS variables --font-body and --font-display in
+ * Poppins, the typeface used in the Spyda app, is used everywhere: body text,
+ * headings and buttons. The CSS variables --font-body and --font-display in
  * app/globals.css both point at it.
  */
-const interTight = Inter_Tight({
+const brandFont = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-brand",
@@ -41,9 +43,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={interTight.variable}>
+    <html lang="en" className={brandFont.variable}>
       <body>
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <StripeTransitionProvider>{children}</StripeTransitionProvider>
+        </MotionProvider>
       </body>
     </html>
   );

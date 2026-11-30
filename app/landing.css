@@ -53,7 +53,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   line-height: 1;
   text-wrap: balance;
 }
@@ -311,7 +311,7 @@
   margin-top: 22px;
   font-size: clamp(40px, 1.2rem + 5.6vw, 88px);
   line-height: 0.96;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
   max-width: 13ch;
 }
 .hero h1 em {
@@ -367,14 +367,14 @@
 .hero-pitch p,
 .hero-tracks p { margin-top: 12px; max-width: 40ch; }
 .hero-stat { display: grid; align-content: center; justify-items: center; text-align: center; background: var(--card); }
-.hero-stat strong { font-size: 40px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+.hero-stat strong { font-size: 40px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
 .hero-stat span { margin-top: 6px; font-size: 12px; color: var(--muted); }
 
 /* ---------- Skills ---------- */
 .skill-grid { display: grid; gap: var(--gap); }
 .skill { display: flex; flex-direction: column; min-height: 230px; }
 .skill-top { display: flex; align-items: center; justify-content: space-between; }
-.skill h3 { margin-top: 28px; font-size: 30px; letter-spacing: -0.045em; }
+.skill h3 { margin-top: 28px; font-size: 30px; letter-spacing: -0.035em; }
 .skill > p { margin-top: 10px; max-width: 36ch; }
 .site .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 22px; }
 .chips li {
@@ -423,7 +423,7 @@
 }
 .bar strong { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
 .bar span { display: block; margin-top: 2px; font-size: 12px; opacity: 0.72; }
-.bar b { font-size: 28px; font-weight: 500; letter-spacing: -0.05em; white-space: nowrap; }
+.bar b { font-size: 28px; font-weight: 500; letter-spacing: -0.04em; white-space: nowrap; }
 
 /* ---------- Bootcamps (components/BootcampsSection.tsx) ---------- */
 .section-head { display: grid; gap: 14px; justify-items: start; margin-bottom: 32px; }
@@ -614,7 +614,7 @@
 .site .zc-section::before { display: none; }
 .site .zc-wrap { max-width: 1240px; }
 .site .zc-title,
-.site .zc-h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+.site .zc-h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
 .site .zc-eyebrow { background: var(--card); border: 1px solid var(--hair); color: var(--ink); height: 26px; font-size: 11px; letter-spacing: 0.06em; }
 .site .zc-eyebrow i { background: var(--pink); }
 .site .zc-title span { color: var(--pink); }
@@ -754,7 +754,7 @@
 .solo-intro h1 {
   font-size: clamp(40px, 1.2rem + 4.4vw, 76px);
   line-height: 0.96;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.04em;
 }
 .solo-intro h1 em { font-style: normal; color: var(--pink); }
 .solo-intro p { max-width: 42ch; font-size: 15px; color: rgba(255, 255, 255, 0.7); }
@@ -817,7 +817,7 @@
 
 .stat-card { background: var(--gray); border-radius: var(--r-lg); padding: 22px; }
 .stat-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.stat-head strong { display: block; margin-top: 4px; font-size: 48px; font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+.stat-head strong { display: block; margin-top: 4px; font-size: 48px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
 .stat-head strong span { font-size: 22px; color: var(--muted); }
 .status-pill { padding: 5px 12px; border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
 .progress { height: 10px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: var(--card); }

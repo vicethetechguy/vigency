@@ -7,14 +7,14 @@
    Original Vigency palette: yellow, orange, pink and purple on dark surfaces.
    ========================================================================== */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Type: Inter Tight everywhere (see app/layout.tsx) */
+  /* Type: Poppins everywhere, as in the Spyda app (see app/layout.tsx) */
   --font-body: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
 
   /* Colour */
-  --bg: #050505;
+  --bg: #f4f4f1; /* page background behind every .site page */
   --bg-raised: #0c0c0c;
   --surface: #121212;
   --fg: #ffffff;
