@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Space_Grotesk } from "next/font/google";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/montserrat";
 import { MotionProvider } from "@/components/ui";
 import { StripeTransitionProvider } from "@/components/StripeTransition";
 import "./globals.css";
@@ -8,22 +9,11 @@ import "./vx.css";
 import "./admin.css";
 
 /*
- * BRAND FONTS
+ * BRAND FONTS (self-hosted, no download from Google at build time)
  * Headings: Space Grotesk. Body text, buttons and forms: Montserrat.
- * app/globals.css maps them to --font-display and --font-body.
+ * The @fontsource-variable imports above load them; app/globals.css maps
+ * them to --font-display and --font-body.
  */
-const displayFont = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-heading",
-  display: "swap",
-});
-const bodyFont = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-text",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Vigency — AI Skills: Do in 2 Days What Pros Take Months to Do",
@@ -48,7 +38,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    <html lang="en">
       <body>
         <MotionProvider>
           <StripeTransitionProvider>{children}</StripeTransitionProvider>

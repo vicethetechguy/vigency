@@ -10,8 +10,8 @@
   color-scheme: light;
 
   /* Type: Space Grotesk headings, Montserrat body (see app/layout.tsx) */
-  --font-body: var(--font-text), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
 
   /* Colour */
   --bg: #0e0e10; /* page background behind every page */
