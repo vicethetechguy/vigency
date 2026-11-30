@@ -4,13 +4,14 @@ import { redisCommand, redisPipeline } from './redis';
 
 /**
  * Learner accounts for comments, likes and course purchases. People sign in
- * with Google (see lib/google-auth.ts); accounts are matched by email, so an
- * account made earlier with the same email keeps its reviews and courses.
+ * or sign up with Supabase Auth (email + password, or Google through Supabase);
+ * the server checks the Supabase token and links it to an account here by
+ * email, so an account made earlier with the same email keeps its reviews and courses.
  *
  * Storage (Upstash Redis):
  *   user:<id>              string  User JSON
  *   user:email:<email>     string  user id
- *   user:google:<sub>      string  user id
+ *   user:<provider>:<id>   string  user id for a linked sign-in (e.g. user:supabase:<uuid>)
  *   session:<sha256>       string  user id, expires after 30 days
  *   ratelimit:<key>        counter
  *
@@ -19,17 +20,17 @@ import { redisCommand, redisPipeline } from './redis';
  */
 
 export type User = { id: string; name: string; email: string; createdAt: number };
-type StoredUser = User & { passHash?: string; googleSub?: string };
+type StoredUser = User & { passHash?: string; googleSub?: string; links?: string[] };
 
 export const SESSION_COOKIE = 'vg_session';
 const SESSION_DAYS = 30;
 
 const userKey = (id: string) => `user:${id}`;
 const emailKey = (email: string) => `user:email:${email}`;
-const googleKey = (sub: string) => `user:google:${sub}`;
+const linkKey = (provider: string, sub: string) => `user:${provider}:${sub}`;
 const sessionKey = (token: string) => `session:${crypto.createHash('sha256').update(token).digest('hex')}`;
 
-const publicUser = ({ passHash: _p, googleSub: _g, ...u }: StoredUser): User => u;
+const publicUser = ({ passHash: _p, googleSub: _g, links: _l, ...u }: StoredUser): User => u;
 
 async function getStoredUser(id: string): Promise<StoredUser | null> {
   const json = (await redisCommand(['GET', userKey(id)])) as string | null;
@@ -46,20 +47,21 @@ export async function getUser(id: string): Promise<User | null> {
   return u ? publicUser(u) : null;
 }
 
-/** Finds the account for a Google sign-in, linking by email, or creates one. */
-export async function upsertGoogleUser(profile: { sub: string; email: string; name: string }): Promise<User> {
-  const bySub = (await redisCommand(['GET', googleKey(profile.sub)])) as string | null;
-  const byEmail = bySub ? null : ((await redisCommand(['GET', emailKey(profile.email)])) as string | null);
-  const existingId = bySub || byEmail;
+/** Finds the account for a verified sign-in (linking by email), or creates one. */
+export async function upsertAuthUser(profile: { provider: 'supabase'; sub: string; email: string; name: string }): Promise<User> {
+  const key = linkKey(profile.provider, profile.sub);
+  const tag = `${profile.provider}:${profile.sub}`;
+  const bySub = (await redisCommand(['GET', key])) as string | null;
+  const existingId = bySub || ((await redisCommand(['GET', emailKey(profile.email)])) as string | null);
 
   if (existingId) {
     const stored = await getStoredUser(existingId);
     if (stored) {
-      if (!stored.googleSub) {
-        stored.googleSub = profile.sub;
+      if (!stored.links?.includes(tag)) {
+        stored.links = [...(stored.links ?? []), tag];
         await redisPipeline([
           ['SET', userKey(stored.id), JSON.stringify(stored)],
-          ['SET', googleKey(profile.sub), stored.id],
+          ['SET', key, stored.id],
         ]);
       }
       return publicUser(stored);
@@ -74,10 +76,10 @@ export async function upsertGoogleUser(profile: { sub: string; email: string; na
     const other = await getStoredUser(otherId);
     if (other) return publicUser(other);
   }
-  const user: StoredUser = { id, name: profile.name, email: profile.email, createdAt: Date.now(), googleSub: profile.sub };
+  const user: StoredUser = { id, name: profile.name, email: profile.email, createdAt: Date.now(), links: [tag] };
   await redisPipeline([
     ['SET', userKey(id), JSON.stringify(user)],
-    ['SET', googleKey(profile.sub), id],
+    ['SET', key, id],
   ]);
   return publicUser(user);
 }

@@ -7,6 +7,7 @@ import { SKILL_ICONS } from "@/components/skillIcons";
 import { formatPrice, formatStartDate } from "@/lib/bootcamp-format";
 import { getSkill, type SkillSlug } from "@/lib/skills";
 import { Avatar, COMMUNITY_URL, external, Shell } from "./Chrome";
+import { getSupabase, supabaseConfigured } from "@/lib/supabase-client";
 import { MiniCountdown } from "./Countdown";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -67,6 +68,7 @@ export function Dashboard({
   const go = useStripeNav();
   const signOut = async () => {
     await fetch("/api/auth/signout", { method: "POST" }).catch(() => null);
+    if (supabaseConfigured()) await getSupabase().auth.signOut().catch(() => null);
     go("/");
   };
 
