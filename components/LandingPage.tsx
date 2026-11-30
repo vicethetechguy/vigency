@@ -3,14 +3,17 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
+  ArrowDown,
   ArrowUpRight,
-  BarChart3,
+  Asterisk,
+  BookOpen,
+  Clapperboard,
   Code2,
-  Megaphone,
   Menu,
   Minus,
-  PenTool,
+  Palette,
   Plus,
+  Workflow,
   X,
 } from "lucide-react";
 import { Logo } from "./ui";
@@ -20,65 +23,86 @@ import type { Bootcamp } from "@/lib/bootcamps";
 
 const community = "https://chat.whatsapp.com/FE1MVRwyBZf2zyQucuEkf1";
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
+const year = new Date().getFullYear();
 
 const navLinks = [
+  ["Skills", "skills"],
   ["Bootcamps", "bootcamps"],
-  ["Pathways", "pathways"],
   ["How it works", "how-it-works"],
-  ["Who it's for", "who"],
+  ["Zero Club", "zero-club"],
   ["FAQs", "faq"],
 ] as const;
 
-const pathways = [
+type Tone = "pink" | "plum" | "gray" | "ink";
+
+const skills: { n: string; title: string; icon: typeof Palette; items: string[]; tone: Tone; text: string }[] = [
   {
-    title: "Design",
-    icon: PenTool,
-    description: "Design brand identities, posters and app screens that people enjoy using.",
-    skills: "UI/UX design, graphic design, brand identity",
-    project: "A brand identity for a small business on your campus",
+    n: "01",
+    title: "Graphics",
+    icon: Palette,
+    items: ["Graphic design", "Motion design", "Web design"],
+    tone: "pink",
+    text: "Flyers, brand kits, animated posts and full web layouts from a single prompt system.",
   },
   {
-    title: "Web development",
+    n: "02",
+    title: "Video",
+    icon: Clapperboard,
+    items: ["AI video creation", "Video editing"],
+    tone: "gray",
+    text: "Generate scenes, voice and b-roll with AI, then cut them into ads and reels that hold attention.",
+  },
+  {
+    n: "03",
+    title: "Ebooks",
+    icon: BookOpen,
+    items: ["Ebook creation"],
+    tone: "gray",
+    text: "Research, write, design and package an ebook that's ready to sell or give away.",
+  },
+  {
+    n: "04",
+    title: "Automation",
+    icon: Workflow,
+    items: ["AI agents", "Workflow automation"],
+    tone: "ink",
+    text: "Connect your apps and let AI handle the repetitive work: replies, reports, follow-ups.",
+  },
+  {
+    n: "05",
+    title: "Development",
     icon: Code2,
-    description: "Write your first lines of code and build responsive websites you can share with a link.",
-    skills: "HTML and CSS, JavaScript, web applications",
-    project: "Your own portfolio website",
-  },
-  {
-    title: "Data and analytics",
-    icon: BarChart3,
-    description: "Clean up messy data, spot the patterns and present what they mean.",
-    skills: "Spreadsheets, data visualisation, data analysis",
-    project: "A dashboard built from a real public dataset",
-  },
-  {
-    title: "Digital marketing and AI",
-    icon: Megaphone,
-    description: "Grow an audience, plan content and use AI tools to get more done.",
-    skills: "Content creation, digital marketing, AI productivity",
-    project: "A month of content for a brand you admire",
+    items: ["Websites", "Web apps", "Dapps", "Mobile apps"],
+    tone: "plum",
+    text: "Describe what you want, then build, test and ship real products with AI as your pair programmer.",
   },
 ];
 
-const steps = [
-  ["Learn the foundations", "Get comfortable with the tools and the core ideas. You can start from zero."],
-  ["Practise on projects", "Work through exercises and small briefs that look like real work."],
-  ["Build your portfolio", "Share what you make, get feedback and keep adding to it."],
+const compressed = [
+  { what: "Brand identity and motion pack", tone: "pink" as Tone },
+  { what: "AI video ad, edited and ready to post", tone: "plum" as Tone },
+  { what: "A working web app, live on a link", tone: "gray" as Tone },
 ];
 
-const timetable = [
-  { time: "08:00", what: "GST lecture" },
-  { time: "12:00", what: "Lab practical" },
-  { time: "16:00", what: "Group assignment" },
-  { time: "19:30", what: "Vigency: finish your landing page design", mine: true },
+const steps: { n: string; title: string; text: string; tone: Tone }[] = [
+  { n: "01", title: "Pick one skill", text: "Choose a bootcamp: Graphics, Video, Ebooks, Automation or Development.", tone: "gray" },
+  { n: "02", title: "Learn the AI workflow live", text: "Short, focused classes on Zero Club. You copy the exact workflow as it's shown.", tone: "pink" },
+  { n: "03", title: "Ship a real project", text: "Finish with work you can post, sell or hand to a client, in under two days.", tone: "plum" },
+];
+
+const audience = [
+  ["Students", "Pick up a paid skill alongside your course, without giving up a whole semester."],
+  ["Graduates", "Show employers work, not just a certificate. Build a portfolio in a weekend."],
+  ["Freelancers and creators", "Take on more clients and deliver faster with AI doing the heavy lifting."],
+  ["Business owners", "Make your own graphics, videos and website instead of waiting on an agency."],
 ];
 
 const questions = [
-  ["Do I need any experience to start?", "No. The pathways start from the basics and build your confidence with practical exercises before you move on to bigger projects."],
-  ["Who is Vigency for?", "College, polytechnic and university students, graduates and postgraduates who want practical digital skills. You can join from any department."],
-  ["How do I choose a pathway?", "Think about what you already enjoy. If you like visuals, try design. If you like solving problems, try web development or data. If you like talking to people, try digital marketing. You can also ask in the community."],
-  ["Can I learn alongside my studies?", "Yes. Start with a routine you can keep during the semester and build from there. Ask in the community about schedules and the tools you'll need."],
-  ["How do I join, and what does it cost?", "Join the Vigency community on WhatsApp and ask about current programmes, fees, schedules and entry requirements before you enrol. Programme details are shared there once they're confirmed."],
+  ["Do I need any experience?", "No. Every bootcamp starts from zero and shows you the AI workflow step by step, so you can follow along even if you've never designed, edited or coded before."],
+  ["Can I really learn a skill in under two days?", "You learn one focused AI workflow per bootcamp and use it to finish a real project. The goal isn't to memorise theory; it's to produce the kind of output a professional would take weeks to make, in a fraction of the time."],
+  ["Which skills can I learn?", "Graphics (graphic, motion and web design), Video (AI video creation and editing), Ebooks (ebook creation), Automation, and Development (websites, web apps, dapps and mobile apps)."],
+  ["What do I need to take part?", "A laptop or smartphone and a stable internet connection. The tools for each bootcamp are shared before the first class, and most have a free plan."],
+  ["Where do classes happen and what does it cost?", "All classes run live on Zero Club. Each bootcamp shows its price and dates above; register from the bootcamp card to secure your place."],
 ];
 
 /** Gentle fade-in for blocks marked data-reveal. Skipped when reduced motion is on. */
@@ -103,6 +127,24 @@ function useScrollReveal() {
   }, []);
 }
 
+function Notch({ href, label }: { href: string; label: string }) {
+  return (
+    <span className="notch">
+      <a href={href} className="notch-btn" aria-label={label}>
+        <ArrowDown size={20} aria-hidden="true" />
+      </a>
+    </span>
+  );
+}
+
+function Spark({ className = "" }: { className?: string }) {
+  return (
+    <span className={`spark ${className}`} aria-hidden="true">
+      <Asterisk size={18} strokeWidth={2.5} />
+    </span>
+  );
+}
+
 export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
   useScrollReveal();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -121,9 +163,10 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
 
   return (
     <main className="site" id="top">
+      {/* ---------- Header ---------- */}
       <header className={`site-header${menuOpen ? " is-open" : ""}`}>
         <div className="wrap header-bar">
-          <a href="#top" className="header-logo" aria-label="Vigency home">
+          <a href="#top" className="logo-chip" aria-label="Vigency home">
             <Logo />
           </a>
           <nav className="header-nav" aria-label="Main">
@@ -131,9 +174,10 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
               <a key={id} href={`#${id}`}>{label}</a>
             ))}
           </nav>
-          <a href={community} {...external} className="btn btn-outline btn-sm header-cta">
-            Join Our Community
-          </a>
+          <div className="header-actions">
+            <a href="#bootcamps" className="pill pill-line">AI bootcamps</a>
+            <a href={community} {...external} className="pill pill-ink">Join community</a>
+          </div>
           <button
             type="button"
             className="menu-button"
@@ -142,7 +186,7 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
         <div id="mobile-menu" className="mobile-menu" hidden={!menuOpen}>
@@ -150,190 +194,192 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
             {navLinks.map(([label, id]) => (
               <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>
             ))}
-            <a href={community} {...external} className="btn btn-primary btn-block" onClick={() => setMenuOpen(false)}>
-              Join Our Community <ArrowUpRight size={18} aria-hidden="true" />
+            <a href={community} {...external} className="btn btn-ink btn-block" onClick={() => setMenuOpen(false)}>
+              Join community <ArrowUpRight size={18} aria-hidden="true" />
             </a>
           </nav>
         </div>
       </header>
 
-      <section className="wrap hero">
-        <div className="hero-copy">
-          <h1>Learn the digital skills your course doesn&rsquo;t cover.</h1>
+      {/* ---------- Hero ---------- */}
+      <section className="wrap hero" aria-labelledby="hero-title">
+        <div className="hero-main card-ink">
+          <span className="tag tag-dark">AI skills bootcamp &middot; {year}</span>
+          <h1 id="hero-title">
+            Do in <em>2&nbsp;days</em> what top pros take 3&nbsp;months to do.
+          </h1>
           <p className="hero-lead">
-            Vigency helps students and graduates learn design, web development, data and digital marketing
-            by building real projects, alongside their studies.
+            Vigency teaches you the AI workflows behind professional design, video, ebooks, automation and
+            software, so you can produce the same work in a fraction of the time.
           </p>
           <div className="hero-actions">
-            <a href="#bootcamps" className="btn btn-primary">See upcoming bootcamps</a>
-            <a href={community} {...external} className="btn btn-outline">
-              Join Our Community <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
+            <a href="#bootcamps" className="btn btn-pink">See bootcamps</a>
+            <a href="#skills" className="btn btn-ghost-dark">Explore the skills</a>
           </div>
-          <p className="hero-note">No experience needed. Open to every department.</p>
+          <Notch href="#skills" label="Scroll to skills" />
         </div>
 
-        <div className="hero-visual">
-          <div className="hero-photo">
-            <Image
-              src="/assets/students-campus.jpg"
-              alt="Students working together on a laptop in a campus library"
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 46vw"
-              className="cover"
-            />
+        <div className="hero-gallery" aria-label="Examples of graphics made with AI workflows">
+          {["showcase-gexipay", "showcase-meltverse", "showcase-taste"].map((name, i) => (
+            <div key={name} className={`gallery-tile g-${i + 1}`}>
+              <Image
+                src={`/assets/${name}.png`}
+                alt=""
+                fill
+                priority
+                sizes="(max-width: 900px) 33vw, 14vw"
+                className="cover"
+              />
+            </div>
+          ))}
+          <a href="#skills" className="gallery-pill">
+            Made with AI <span aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="hero-row">
+          <article className="tile tile-pink hero-pitch">
+            <h2>Learn the skills top professionals use, powered by AI</h2>
+            <p>One skill, one workflow, one finished project. No months of tutorials.</p>
+          </article>
+          <article className="tile tile-gray hero-stat">
+            <strong>&lt;2 days</strong>
+            <span>instead of 1&ndash;3 months</span>
+          </article>
+          <article className="tile tile-plum hero-tracks">
+            <h2>5 skill tracks</h2>
+            <p>Graphics, Video, Ebooks, Automation and Development.</p>
+          </article>
+        </div>
+      </section>
+
+      {/* ---------- Skills ---------- */}
+      <section className="section wrap skills" id="skills" aria-labelledby="skills-title">
+        <ul className="skill-grid" data-reveal>
+          {skills.map((s) => (
+            <li key={s.n} className={`tile tile-${s.tone} skill`}>
+              <div className="skill-top">
+                <span className="skill-n">{s.n}</span>
+                <s.icon size={20} aria-hidden="true" />
+              </div>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <ul className="chips" aria-label={`${s.title} skills`}>
+                {s.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+          <li className="skill-spark">
+            <Spark />
+          </li>
+        </ul>
+        <div className="split-head">
+          <h2 id="skills-title">Five AI skills.<br />Pick one, or all five.</h2>
+          <p>
+            Each track teaches the exact AI workflow professionals use to deliver client work, and each bootcamp
+            ends with something real you made.
+          </p>
+        </div>
+      </section>
+
+      {/* ---------- Months to days ---------- */}
+      <section className="section wrap compress" aria-labelledby="compress-title">
+        <div className="compress-copy">
+          <h2 id="compress-title">Months of work, compressed</h2>
+          <p className="compress-sub">The same output. A fraction of the time.</p>
+          <p className="small-print">
+            A professional typically spends 1&ndash;3 months learning and producing work like this. With the right AI
+            workflow, you can get there in under two days.
+          </p>
+        </div>
+        <div className="compress-side">
+          <div className="compress-banner">
+            <Image src="/assets/design-collage.png" alt="" fill sizes="(max-width: 900px) 100vw, 50vw" className="cover" />
+            <span className="badge-round">AI<br />&times; you</span>
           </div>
-          <figure className="timetable" aria-label="Example of a student's Wednesday with Vigency practice in the evening">
-            <figcaption>Wednesday</figcaption>
-            <ol>
-              {timetable.map((row) => (
-                <li key={row.time} className={row.mine ? "is-mine" : undefined}>
-                  <time>{row.time}</time>
-                  <span>{row.what}</span>
-                </li>
-              ))}
-            </ol>
-          </figure>
+          <ul className="bars" data-reveal>
+            {compressed.map((row, i) => (
+              <li key={row.what} className={`bar tile-${row.tone}`} style={{ ["--w" as string]: `${100 - i * 8}%` }}>
+                <div>
+                  <strong>{row.what}</strong>
+                  <span>Usually 1&ndash;3 months</span>
+                </div>
+                <b>&lt; 2 days</b>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <BootcampsSection bootcamps={bootcamps} communityUrl={community} />
 
-      <section className="wrap statement" data-reveal>
-        <h2>Most students graduate with a certificate. Fewer graduate with work to show.</h2>
-        <div className="statement-body">
-          <p>
-            Employers and clients want to see what you can do. Vigency gives you a place to learn practical
-            digital skills during school, and to leave with projects that prove it.
-          </p>
-          <p>Your course of study doesn&rsquo;t limit you. Whether you&rsquo;re in medicine, law, engineering or accounting, a digital skill will make you better at it.</p>
-        </div>
-      </section>
-
-      <section className="section pathways" id="pathways">
-        <div className="wrap">
-          <div className="section-head">
-            <h2>Choose a pathway</h2>
-            <p>Four places to start. Pick the one closest to what you already enjoy. You can add another later.</p>
-          </div>
-          <ul className="pathway-list" data-reveal>
-            {pathways.map((p) => (
-              <li key={p.title} className="pathway">
-                <span className="icon-tile" aria-hidden="true"><p.icon size={22} /></span>
-                <div className="pathway-main">
-                  <h3>{p.title}</h3>
-                  <p>{p.description}</p>
-                </div>
-                <dl className="pathway-meta">
-                  <div>
-                    <dt>You&rsquo;ll learn</dt>
-                    <dd>{p.skills}</dd>
-                  </div>
-                  <div>
-                    <dt>Example project</dt>
-                    <dd>{p.project}</dd>
-                  </div>
-                </dl>
-                <a href={community} {...external} className="pathway-link" aria-label={`Ask about ${p.title} on WhatsApp`}>
-                  Ask about this pathway <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section wrap how" id="how-it-works">
-        <div className="how-photo" data-reveal>
+      {/* ---------- How it works ---------- */}
+      <section className="section wrap how" id="how-it-works" aria-labelledby="how-title">
+        <div className="how-photo card-ink">
           <Image
             src="/assets/student-laptop.jpg"
-            alt="A student taking notes beside a laptop"
+            alt="A learner working on a laptop"
             fill
-            sizes="(max-width: 900px) 100vw, 44vw"
-            className="cover"
+            sizes="(max-width: 900px) 100vw, 36vw"
+            className="cover mono"
           />
+          <Notch href="#bootcamps" label="Scroll to bootcamps" />
         </div>
-        <div className="how-copy" data-reveal>
-          <h2>How you&rsquo;ll learn</h2>
-          <p className="section-lead">Less time on theory alone, more time making things. Each step builds on the last.</p>
-          <ol className="steps">
-            {steps.map(([title, text], i) => (
-              <li key={title}>
-                <span className="step-num" aria-hidden="true">{i + 1}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </div>
+        <div className="how-body">
+          <ol className="step-grid" data-reveal>
+            {steps.map((s) => (
+              <li key={s.n} className={`tile tile-${s.tone} step`}>
+                <span className="skill-n">Step {s.n}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
               </li>
             ))}
           </ol>
+          <h2 id="how-title">From zero to shipped<br />in a weekend</h2>
         </div>
       </section>
 
       <ZeroClubSection />
 
-      <section className="section wrap who" id="who">
-        <div className="section-head">
-          <h2>Wherever you are in school</h2>
-          <p>You don&rsquo;t need it all figured out. You just need somewhere to begin.</p>
+      {/* ---------- Who it's for ---------- */}
+      <section className="section wrap who" id="who" aria-labelledby="who-title">
+        <div className="who-body">
+          <dl className="who-list" data-reveal>
+            {audience.map(([title, text]) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <h2 id="who-title">Built for people who&rsquo;d rather ship than wait</h2>
         </div>
-        <div className="who-grid" data-reveal>
-          <article className="who-card">
-            <div className="who-photo">
-              <Image src="/assets/student-community.jpg" alt="Students together in a university classroom" fill sizes="(max-width: 760px) 100vw, 50vw" className="cover" />
-            </div>
-            <div className="who-body">
-              <p className="who-for">College, polytechnic and university students</p>
-              <h3>Start before you graduate</h3>
-              <p>Use your years on campus to learn a skill properly, and finish your programme with projects you can show.</p>
-              <a href="#pathways" className="text-link">See the pathways</a>
-            </div>
-          </article>
-          <article className="who-card">
-            <div className="who-photo">
-              <Image src="/assets/graduates.jpg" alt="Graduates celebrating together" fill sizes="(max-width: 760px) 100vw, 50vw" className="cover" />
-            </div>
-            <div className="who-body">
-              <p className="who-for">Graduates and postgraduates</p>
-              <h3>Add skills to your degree</h3>
-              <p>Change direction, strengthen your research or get ready for your next job with practical digital skills.</p>
-              <a href="#pathways" className="text-link">See the pathways</a>
-            </div>
-          </article>
+        <div className="who-photo card-ink">
+          <Image
+            src="/assets/student-community.jpg"
+            alt="Learners working together in a classroom"
+            fill
+            sizes="(max-width: 900px) 100vw, 40vw"
+            className="cover mono"
+          />
+          <Notch href="#faq" label="Scroll to questions" />
         </div>
       </section>
 
-      <section className="section community">
-        <div className="wrap community-inner" data-reveal>
-          <div>
-            <h2>You won&rsquo;t be learning alone</h2>
-            <p className="section-lead">
-              The Vigency community lives on WhatsApp, where you probably already are. Meet students from other
-              campuses and departments, share what you&rsquo;re working on, and ask when you&rsquo;re stuck.
-            </p>
-            <a href={community} {...external} className="btn btn-primary">
-              Join Our Community <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-          </div>
-          <ul className="community-points">
-            <li><strong>Students like you</strong><span>From different campuses, departments and levels.</span></li>
-            <li><strong>Feedback on your work</strong><span>Post a project and hear what others think.</span></li>
-            <li><strong>Answers when you&rsquo;re stuck</strong><span>Someone has usually hit the same problem before.</span></li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="section wrap faq" id="faq">
+      {/* ---------- FAQ ---------- */}
+      <section className="section wrap faq" id="faq" aria-labelledby="faq-title">
         <div className="faq-intro">
-          <h2>Questions students ask</h2>
-          <p className="section-lead">
+          <span className="tag">FAQs</span>
+          <h2 id="faq-title">Questions people ask</h2>
+          <p>
             Can&rsquo;t find yours? <a href={community} {...external} className="inline-link">Ask us on WhatsApp</a>.
           </p>
         </div>
         <div className="faq-list" data-reveal>
           {questions.map(([q, a], i) => (
-            <div className="faq-item" key={q}>
+            <div className={`faq-item${openFaq === i ? " is-open" : ""}`} key={q}>
               <h3>
                 <button
                   type="button"
@@ -342,7 +388,7 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
                   aria-controls={`answer-${i}`}
                 >
                   <span>{q}</span>
-                  {openFaq === i ? <Minus size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+                  <i aria-hidden="true">{openFaq === i ? <Minus size={16} /> : <Plus size={16} />}</i>
                 </button>
               </h3>
               <div id={`answer-${i}`} hidden={openFaq !== i}>
@@ -353,35 +399,75 @@ export function LandingPage({ bootcamps = [] }: { bootcamps?: Bootcamp[] }) {
         </div>
       </section>
 
-      <section className="wrap closing" data-reveal>
-        <div className="closing-card">
-          <h2>Start with one skill</h2>
-          <p>Join the community, tell us what interests you, and we&rsquo;ll help you choose where to begin.</p>
-          <div className="closing-actions">
-            <a href={community} {...external} className="btn btn-primary">
-              Join Our Community <ArrowUpRight size={18} aria-hidden="true" />
-            </a>
-            <a href="#bootcamps" className="btn btn-outline">See upcoming bootcamps</a>
+      {/* ---------- Closing statement ---------- */}
+      <section className="section wrap closing" aria-labelledby="closing-title" data-reveal>
+        <div className="closing-copy">
+          <h2 id="closing-title">Skills that pay you back this week</h2>
+          <p className="closing-quote">
+            &ldquo;You don&rsquo;t need three months to get started. You need the right AI workflow and two focused
+            days.&rdquo;
+          </p>
+          <p className="small-print">Join the community, tell us what you want to make, and we&rsquo;ll point you to the right bootcamp.</p>
+        </div>
+        <div className="closing-side">
+          <div className="closing-photo">
+            <Image src="/assets/graduates.jpg" alt="Graduates celebrating together" fill sizes="(max-width: 900px) 100vw, 34vw" className="cover mono" />
           </div>
+          <a href={community} {...external} className="btn btn-pink btn-block">
+            Join the Vigency community <ArrowUpRight size={18} aria-hidden="true" />
+          </a>
         </div>
       </section>
 
-      <footer className="site-footer">
-        <div className="wrap footer-inner">
-          <div className="footer-brand">
-            <Logo />
-            <p>Practical digital skills for students and graduates.</p>
+      {/* ---------- Footer ---------- */}
+      <footer className="wrap site-footer">
+        <div className="footer-card">
+          <div className="footer-panel">
+            <a href="#top" className="footer-logo" aria-label="Back to top">
+              <Logo />
+            </a>
+            <span className="badge-round badge-pink">AI<br />skills</span>
+            <div className="footer-photo">
+              <Image src="/assets/students-campus.jpg" alt="" fill sizes="(max-width: 900px) 60vw, 22vw" className="cover mono" />
+            </div>
           </div>
-          <nav className="footer-links" aria-label="Footer">
-            {navLinks.map(([label, id]) => (
-              <a key={id} href={`#${id}`}>{label}</a>
-            ))}
-            <a href={community} {...external}>WhatsApp community</a>
-          </nav>
-        </div>
-        <div className="wrap footer-base">
-          <span>&copy; {new Date().getFullYear()} Vigency</span>
-          <a href="#top">Back to top</a>
+
+          <div className="footer-main">
+            <nav className="footer-nav" aria-label="Footer">
+              {navLinks.map(([label, id]) => (
+                <a key={id} href={`#${id}`}>{label}</a>
+              ))}
+            </nav>
+            <div className="footer-head">
+              <h2>Build your<br />AI skill stack</h2>
+              <Spark />
+            </div>
+            <div className="footer-tiles">
+              <div className="tile tile-pink">
+                <span className="skill-n">01</span>
+                <h3>Skills</h3>
+                <ul>
+                  {skills.map((s) => (
+                    <li key={s.n}><a href="#skills">{s.title}</a></li>
+                  ))}
+                </ul>
+              </div>
+              <div className="tile tile-gray">
+                <span className="skill-n">02</span>
+                <h3>Community</h3>
+                <ul>
+                  <li><a href={community} {...external}>WhatsApp community</a></li>
+                  <li><a href="https://www.zeroclubs.xyz" {...external}>Zero Club</a></li>
+                  <li><a href="#bootcamps">Upcoming bootcamps</a></li>
+                  <li><a href="#faq">FAQs</a></li>
+                </ul>
+              </div>
+            </div>
+            <div className="footer-base">
+              <span>&copy; {year} Vigency. AI skills for the next generation of professionals.</span>
+              <a href="#top">Back to top</a>
+            </div>
+          </div>
         </div>
       </footer>
     </main>

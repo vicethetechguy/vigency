@@ -10,9 +10,10 @@ export function BootcampsSection({ bootcamps, communityUrl }: { bootcamps: Bootc
     <section className="section bootcamps" id="bootcamps">
       <div className="wrap">
         <div className="section-head">
-          <h2>Upcoming bootcamps</h2>
+          <span className="tag">Live cohorts</span>
+          <h2>Upcoming AI bootcamps</h2>
           <p>
-            Live, cohort-based classes on Zero Club. Pick a bootcamp and register to secure your place.
+            Short, live classes on Zero Club. Pick a skill, register, and finish with a real project.
           </p>
         </div>
 

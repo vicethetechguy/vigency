@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Logo, ArrowIcon } from "@/components/ui";
+import { ArrowRight, Asterisk } from "lucide-react";
+import { Logo } from "@/components/ui";
 
 export default function RewardsPage() {
   const [code, setCode] = useState("");
@@ -25,9 +26,9 @@ export default function RewardsPage() {
     try {
       const res = await fetch(`/api/referrals/stats?code=${code.toUpperCase()}`);
       const data = await res.json();
-      
+
       if (!res.ok) throw new Error(data.error || "Failed to fetch stats");
-      
+
       setStats(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -37,94 +38,93 @@ export default function RewardsPage() {
   };
 
   return (
-    <main className="relative min-h-screen bg-ink text-white overflow-hidden flex flex-col items-center justify-center p-5">
-      <div className="absolute left-1/2 top-1/2 h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink/15 blur-[140px] pointer-events-none" />
-      
-      <Link href="/" className="absolute top-8 left-8 hover:opacity-80 transition">
-        <Logo className="w-32" />
-      </Link>
+    <main className="site solo-page">
+      <header className="site-header solo-header">
+        <div className="wrap header-bar">
+          <Link href="/" className="logo-chip" aria-label="Vigency home">
+            <Logo />
+          </Link>
+          <Link href="/" className="pill pill-line">Back to home</Link>
+        </div>
+      </header>
 
-      <div className="relative w-full max-w-md z-10">
-        <div className="text-center mb-8">
-          <h1 className="font-display text-4xl font-bold tracking-[-0.03em] mb-3">Rewards <span className="gradient-text">Tracker</span></h1>
-          <p className="text-sm text-white/50">Enter your referral code to see your progress toward your 1,000 Spyda credits bonus.</p>
+      <section className="wrap solo" aria-labelledby="rewards-title">
+        <div className="card-ink solo-intro">
+          <span className="tag tag-dark">Referral rewards</span>
+          <h1 id="rewards-title">
+            Rewards <em>tracker</em>
+          </h1>
+          <p>Enter your referral code to see your progress toward your 1,000 Spyda credits bonus.</p>
+          <span className="notch" aria-hidden="true">
+            <span className="notch-btn"><Asterisk size={20} strokeWidth={2.5} /></span>
+          </span>
         </div>
 
-        <div className="gradient-border relative rounded-[20px] p-6 shadow-soft backdrop-blur-xl">
-          <form onSubmit={checkStats} className="space-y-4">
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50 mb-2">
-                Your Referral Code
-              </label>
-              <div className="relative">
+        <div className="solo-side">
+          <div className="solo-card">
+            <h2>Check your progress</h2>
+            <p>Your code is the 8 characters at the end of your referral link.</p>
+            <form onSubmit={checkStats} className="form-stack">
+              <div>
+                <label htmlFor="ref-code" className="field-label">Your referral code</label>
                 <input
+                  id="ref-code"
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase())}
                   placeholder="e.g. A1B2C3D4"
                   maxLength={8}
-                  className="h-14 w-full rounded-full border border-white/10 bg-white/[0.045] px-5 text-sm font-semibold tracking-[0.2em] text-white outline-none transition placeholder:text-white/20 placeholder:font-medium placeholder:tracking-normal focus:border-accent/60 focus:bg-white/[0.065]"
+                  autoComplete="off"
+                  className="field"
                 />
               </div>
-            </div>
 
-            {error && (
-              <p className="text-xs text-accent bg-accent/10 border border-accent/20 rounded-[14px] p-3">
-                {error}
-              </p>
-            )}
+              {error && <p className="form-error" role="alert">{error}</p>}
 
-            <button
-              type="submit"
-              disabled={loading || code.length !== 8}
-              className="mt-2 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-semibold text-black hover:bg-white/90 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? "Checking..." : "Check Progress"} <ArrowIcon />
-            </button>
-          </form>
+              <button type="submit" disabled={loading || code.length !== 8} className="btn btn-ink btn-block">
+                {loading ? "Checking..." : "Check progress"} <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </form>
+          </div>
 
           <AnimatePresence>
             {stats && (
               <motion.div
-                initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                animate={{ opacity: 1, height: "auto", marginTop: 24 }}
-                exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                className="overflow-hidden"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="stat-card"
+                aria-live="polite"
               >
-                <div className="rounded-[20px] border border-white/10 bg-white/[0.02] p-5">
-                  <div className="flex justify-between items-end mb-4">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-widest text-white/40 mb-1">Referrals</p>
-                      <p className="font-display text-3xl font-bold">{stats.count} <span className="text-lg text-white/30">/ {stats.target}</span></p>
-                    </div>
-                    {stats.earned && (
-                      <div className="px-3 py-1 bg-accent/10 border border-accent/20 rounded-full text-[11px] font-semibold uppercase tracking-wider text-accent">
-                        Reward Earned
-                      </div>
-                    )}
+                <div className="stat-head">
+                  <div>
+                    <span className="skill-n">Referrals</span>
+                    <strong>
+                      {stats.count} <span>/ {stats.target}</span>
+                    </strong>
                   </div>
-
-                  {/* Progress bar */}
-                  <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden mb-3">
-                    <motion.div 
-                      initial={{ width: 0 }}
-                      animate={{ width: `${Math.min(100, (stats.count / stats.target) * 100)}%` }}
-                      transition={{ duration: 1, ease: "easeOut" }}
-                      className="h-full bg-accent rounded-full"
-                    />
-                  </div>
-                  
-                  <p className="text-xs text-white/50 text-center">
-                    {stats.earned 
-                      ? "Congratulations! Your 1,000 credit bonus has been sent to your WhatsApp." 
-                      : `${stats.target - stats.count} more to unlock 1,000 Spyda credits.`}
-                  </p>
+                  {stats.earned && <span className="status-pill">Reward earned</span>}
                 </div>
+
+                <div className="progress">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.min(100, (stats.count / stats.target) * 100)}%` }}
+                    transition={{ duration: 1, ease: "easeOut" }}
+                  />
+                </div>
+
+                <p className="stat-note">
+                  {stats.earned
+                    ? "Congratulations! Your 1,000 credit bonus has been sent to your WhatsApp."
+                    : `${stats.target - stats.count} more to unlock 1,000 Spyda credits.`}
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

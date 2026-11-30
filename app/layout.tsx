@@ -1,64 +1,47 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import { MotionProvider } from "@/components/ui";
 import "./globals.css";
+import "./landing.css";
 
 /*
- * BRAND FONT — TRIAL
- * Montserrat is used everywhere in the app: body text, headings and buttons.
- * Both CSS variables below point at Montserrat, so every `font-body`,
- * `font-display` and plain text element picks it up.
- *
- * To go back to the previous setup (system font for reading text,
- * Inter Tight for headings), delete the Montserrat block below and
- * uncomment the "OLD SETUP" block. Nothing else needs to change.
+ * BRAND FONT
+ * Inter Tight is used everywhere: body text, headings and buttons.
+ * Headings use light weights (500) with tight tracking for the editorial,
+ * bento-card look. The CSS variables --font-body and --font-display in
+ * app/globals.css both point at it.
  */
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
-const fontVariables = montserrat.variable;
-
-/* OLD SETUP — system font for reading text, Inter Tight for headings
-import { Inter_Tight } from "next/font/google";
-
 const interTight = Inter_Tight({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-heading",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-brand",
   display: "swap",
 });
-const fontVariables = interTight.variable;
-// …then in globals.css set:
-//   --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-//   --font-display: var(--font-heading), var(--font-body);
-*/
 
 export const metadata: Metadata = {
-  title: "Vigency — Digital Skills for Students & Graduates",
+  title: "Vigency — AI Skills: Do in 2 Days What Pros Take Months to Do",
   description:
-    "Discover practical digital skills with Vigency. Explore design, web development, data, marketing, and AI learning pathways for college, polytechnic, university students, graduates, and postgraduates.",
+    "Learn the AI workflows top professionals use for graphics, video, ebooks, automation and development. Produce in under two days what usually takes one to three months.",
   metadataBase: new URL("https://vigency.co"),
   openGraph: {
-    title: "Vigency — Your Future. Your Skills. Your Advantage.",
-    description: "Build practical digital skills, create real projects, and grow with a community of ambitious students and graduates.",
-    images: ["/assets/students-campus.jpg"],
+    title: "Vigency — Months of pro work, done in under 2 days",
+    description:
+      "AI skills bootcamps in Graphics, Video, Ebooks, Automation and Development. Learn the workflow, ship a real project.",
+    images: ["/assets/design-collage.png"],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#050505",
+  themeColor: "#f4f4f1",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={fontVariables}>
+    <html lang="en" className={interTight.variable}>
       <body>
         <MotionProvider>{children}</MotionProvider>
       </body>
