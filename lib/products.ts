@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { redisCommand, redisPipeline } from './redis';
+import { stockCounts } from './spyda-stock';
 
 /**
  * Shop products, managed from /admin → Shop. Courses ("AI Skills") are not
@@ -12,7 +13,7 @@ import { redisCommand, redisPipeline } from './redis';
 
 import type { Product, PublicProduct } from './product-types';
 export * from './product-types';
-import { PRODUCT_CATEGORIES, SPYDA_CREDIT_AMOUNTS, type Delivery, type ProductCategory, type SpydaCredit } from './product-types';
+import { MAX_SPYDA_CREDITS, PRODUCT_CATEGORIES, type Delivery, type ProductCategory } from './product-types';
 
 export const toPublicProduct = ({ deliveryUrl: _d, ...p }: Product): PublicProduct => p;
 
@@ -47,9 +48,9 @@ export function parseProductInput(body: any): { error: string } | { input: Produ
       return { error: 'Add the private download link (a full https:// link) buyers get after paying.' };
     }
   }
-  const creditAmount = Number(body?.creditAmount) as SpydaCredit;
-  if (delivery === 'spyda_code' && !(SPYDA_CREDIT_AMOUNTS as readonly number[]).includes(creditAmount)) {
-    return { error: 'Choose how many Spyda credits the code gives.' };
+  const creditAmount = Math.round(Number(body?.creditAmount));
+  if (delivery === 'spyda_code' && !(creditAmount >= 1 && creditAmount <= MAX_SPYDA_CREDITS)) {
+    return { error: 'Enter how many Spyda credits each code gives (1 to 1,000,000).' };
   }
 
   let image: string | null | undefined = undefined;
@@ -99,7 +100,15 @@ export async function listProducts(): Promise<Product[]> {
 }
 
 export async function getPublicProducts(): Promise<PublicProduct[]> {
-  return (await listProducts()).filter((p) => p.published).map(toPublicProduct);
+  const products = (await listProducts()).filter((p) => p.published);
+  const spydaIds = products.filter((p) => p.category === 'spyda').map((p) => p.id);
+  const counts = await stockCounts(spydaIds).catch(() => ({} as Record<string, number>));
+  return products.map((p) => {
+    const pub = toPublicProduct(p);
+    if (p.category !== 'spyda') return pub;
+    const left = counts[p.id] ?? 0;
+    return { ...pub, stockCount: left, soldOut: p.soldOut || left === 0 };
+  });
 }
 
 export async function getProduct(id: string): Promise<Product | null> {

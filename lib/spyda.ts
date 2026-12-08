@@ -6,7 +6,8 @@ export type SpydaCoupon = {
   created_at: string;
 };
 
-export async function generateSpydaCoupon(creditAmount: 500 | 1000 | 2800): Promise<SpydaCoupon> {
+/** Asks Spyda to create a real credit code (Spyda's own generate_coupon function). */
+export async function generateSpydaCoupon(creditAmount: number): Promise<SpydaCoupon> {
   const supabaseUrl = process.env.SPYDA_SUPABASE_URL;
   const serviceKey = process.env.SPYDA_SUPABASE_SERVICE_ROLE_KEY;
 

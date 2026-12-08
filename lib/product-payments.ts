@@ -3,6 +3,7 @@ import { redisCommand } from './redis';
 import { createOrder, getOrder, saveOrder, type Order } from './orders';
 import { getProduct, type Product } from './products';
 import { generateSpydaCoupon } from './spyda';
+import { takeCode } from './spyda-stock';
 
 /**
  * Paystack checkout for shop products. The price always comes from the
@@ -52,16 +53,23 @@ export async function fulfilOrder(order: Order): Promise<Order> {
     if (lock !== 'OK') return (await getOrder(order.reference)) ?? order;
     order = (await getOrder(order.reference)) ?? order;
     if (order.status === 'delivered') return order;
-    const product = await getProduct(order.productId);
-    if (product?.creditAmount) {
-      try {
-        const coupon = await generateSpydaCoupon(product.creditAmount);
-        order.code = coupon.code;
-        order.status = 'delivered';
-        order.deliveredAt = Date.now();
-      } catch (error) {
-        console.error('Spyda code generation failed for order', order.reference, error);
+    // First a code from the card's stock (generated earlier by the admin); if the stock ran out, ask Spyda for a new one.
+    const fromStock = await takeCode(order.productId).catch(() => null);
+    if (fromStock) {
+      order.code = fromStock;
+    } else {
+      const product = await getProduct(order.productId);
+      if (product?.creditAmount) {
+        try {
+          order.code = (await generateSpydaCoupon(product.creditAmount)).code;
+        } catch (error) {
+          console.error('Spyda code generation failed for order', order.reference, error);
+        }
       }
+    }
+    if (order.code) {
+      order.status = 'delivered';
+      order.deliveredAt = Date.now();
     }
   } else if (order.delivery === 'download' && order.downloadUrl) {
     order.status = 'delivered';
@@ -134,6 +142,7 @@ export async function confirmProductPayment(
     paidAt: tx.paid_at ? Date.parse(tx.paid_at) || Date.now() : Date.now(),
     status: 'processing',
     downloadUrl: product.delivery === 'download' ? product.deliveryUrl : undefined,
+    creditAmount: product.creditAmount,
   };
   const created = await createOrder(order);
   const current = created ? order : (await getOrder(reference)) ?? order;

@@ -8,7 +8,7 @@ export function productImageUrl(p: Pick<PublicProduct, 'id' | 'updatedAt'>): str
 export function deliveryText(p: Pick<PublicProduct, 'delivery' | 'deliveryNote' | 'creditAmount'>): string {
   if (p.deliveryNote) return p.deliveryNote;
   const map: Record<Delivery, string> = {
-    spyda_code: `Your ${p.creditAmount?.toLocaleString() ?? ''} credit Spyda code appears on your dashboard right after payment.`,
+    spyda_code: `Scratch your ${p.creditAmount?.toLocaleString() ?? ''} credit Spyda card on your dashboard right after payment.`,
     download: 'Your download link unlocks on your dashboard right after payment.',
     manual: 'We deliver it to your email within 24 hours. Track it on your dashboard.',
   };

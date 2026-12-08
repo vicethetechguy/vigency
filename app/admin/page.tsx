@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowUpRight, Asterisk, CalendarDays, CreditCard, Eye, EyeOff, FileText, Gift, GraduationCap, Images, Lock, MessageCircle, Package, ShoppingBag,
+  ArrowUpRight, Asterisk, Menu, PanelLeftClose, PanelLeftOpen, X, CalendarDays, CreditCard, Eye, EyeOff, FileText, Gift, GraduationCap, Images, Lock, MessageCircle, Package, ShoppingBag,
   LogOut, RefreshCw, Settings, Ticket, TrendingUp, Users,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
@@ -61,6 +61,23 @@ export default function AdminPage() {
   const [loginError, setLoginError] = useState('');
 
   const [activeTab, setActiveTab] = useState<Tab>('works');
+  const [navOpen, setNavOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  useEffect(() => {
+    setCollapsed(localStorage.getItem('adm_collapsed') === '1');
+  }, []);
+  const toggleCollapsed = () =>
+    setCollapsed((c) => {
+      localStorage.setItem('adm_collapsed', c ? '0' : '1');
+      return !c;
+    });
+  useEffect(() => {
+    if (!navOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setNavOpen(false);
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [navOpen]);
 
   const [stats, setStats] = useState<any>(null);
   const [payments, setPayments] = useState<any[]>([]);
@@ -384,9 +401,28 @@ export default function AdminPage() {
 
   /* ------------------------------------------------------------ shell */
   return (
-    <div className="site adm adm-shell">
-      <aside className="adm-side card-ink">
+    <div className={`site adm adm-shell${collapsed ? ' is-collapsed' : ''}${navOpen ? ' is-nav-open' : ''}`}>
+      {/* Phones: slim top bar with a menu button that slides the sidebar in */}
+      <header className="adm-topbar card-ink">
         <Link href="/" className="logo-chip adm-logo" aria-label="Vigency website"><Logo /></Link>
+        <span className="adm-topbar-title">{NAV.flatMap((g) => g.items).find((i) => i.id === activeTab)?.label}</span>
+        <button type="button" className="adm-menu-btn" onClick={() => setNavOpen(true)} aria-label="Open admin menu" aria-expanded={navOpen} aria-controls="adm-sidebar">
+          <Menu size={20} />
+        </button>
+      </header>
+      <AnimatePresence>
+        {navOpen && <motion.div className="adm-backdrop" onClick={() => setNavOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />}
+      </AnimatePresence>
+
+      <aside id="adm-sidebar" className="adm-side card-ink" aria-label="Admin sidebar">
+        <div className="adm-side-head">
+          <Link href="/" className="logo-chip adm-logo" aria-label="Vigency website"><Logo /></Link>
+          <button type="button" className="adm-close-btn" onClick={() => setNavOpen(false)} aria-label="Close admin menu"><X size={18} /></button>
+        </div>
+        <div className="adm-side-me">
+          <span className="adm-side-avatar" aria-hidden="true">🦊</span>
+          <span className="adm-side-me-text"><strong>Vigency Admin</strong><span>Signed in</span></span>
+        </div>
         <nav className="adm-nav" aria-label="Admin">
           {NAV.map((g) => (
             <div key={g.group} className="adm-nav-group">
@@ -395,24 +431,31 @@ export default function AdminPage() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setNavOpen(false);
+                  }}
                   className={activeTab === item.id ? 'is-active' : undefined}
                   aria-current={activeTab === item.id ? 'page' : undefined}
+                  title={collapsed ? item.label : undefined}
                 >
                   {activeTab === item.id && <motion.span layoutId="adm-nav-pill" className="adm-nav-pill" transition={{ duration: 0.4, ease: EASE }} />}
-                  <item.icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <item.icon size={18} aria-hidden="true" />
+                  <span className="adm-nav-label">{item.label}</span>
                 </button>
               ))}
             </div>
           ))}
         </nav>
         <div className="adm-side-foot">
-          <a href="/" target="_blank" rel="noopener noreferrer" className="adm-side-link">
-            View website <ArrowUpRight size={14} />
+          <a href="/" target="_blank" rel="noopener noreferrer" className="adm-side-link" title={collapsed ? 'View website' : undefined}>
+            <ArrowUpRight size={16} /> <span className="adm-nav-label">View website</span>
           </a>
-          <button type="button" onClick={handleLogout} className="adm-side-link">
-            <LogOut size={14} /> Sign out
+          <button type="button" onClick={handleLogout} className="adm-side-link" title={collapsed ? 'Sign out' : undefined}>
+            <LogOut size={16} /> <span className="adm-nav-label">Sign out</span>
+          </button>
+          <button type="button" onClick={toggleCollapsed} className="adm-side-link adm-collapse-btn" aria-pressed={collapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />} <span className="adm-nav-label">Collapse</span>
           </button>
         </div>
       </aside>

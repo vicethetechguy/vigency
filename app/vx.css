@@ -982,3 +982,119 @@
 @media (min-width: 960px) {
   .vx-product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
 }
+
+/* ---------- Premium Spyda Card (components/vx/SpydaCard.tsx) ---------- */
+.vx-spyda-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  aspect-ratio: 1.586;
+  width: 100%;
+  padding: 18px 20px;
+  border-radius: 22px;
+  color: #fff;
+  background:
+    radial-gradient(140% 110% at 0% 0%, rgba(249, 200, 14, 1) 0%, rgba(249, 200, 14, 0) 58%),
+    radial-gradient(120% 110% at 100% 0%, rgba(233, 30, 174, 1) 0%, rgba(233, 30, 174, 0) 62%),
+    radial-gradient(130% 120% at 100% 100%, rgba(176, 92, 255, 1) 0%, rgba(176, 92, 255, 0) 64%),
+    radial-gradient(120% 110% at 0% 100%, rgba(255, 106, 42, 1) 0%, rgba(255, 106, 42, 0) 62%),
+    linear-gradient(135deg, #ff6a2a, #e91eae);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.8);
+  transition: transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+}
+.vx-spyda-card::before {
+  /* fine hex texture */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.14;
+  background-image: radial-gradient(circle at 1px 1px, #fff 1px, transparent 1.5px);
+  background-size: 14px 14px;
+  mix-blend-mode: overlay;
+}
+.vx-spyda-sheen {
+  position: absolute;
+  inset: -40% -60%;
+  z-index: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.28) 50%, transparent 60%);
+  transform: translateX(-30%);
+  transition: transform 1.1s var(--ease);
+  pointer-events: none;
+}
+.vx-spyda-card:hover .vx-spyda-sheen,
+.vx-product:hover .vx-spyda-sheen { transform: translateX(30%); }
+.vx-spyda-top, .vx-spyda-amount, .vx-spyda-bottom { position: relative; z-index: 1; }
+.vx-spyda-top { display: flex; align-items: center; justify-content: space-between; }
+.vx-spyda-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px 6px 8px;
+  border-radius: 999px;
+  background: rgba(14, 14, 16, 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.vx-spyda-chip {
+  width: 38px;
+  height: 28px;
+  border-radius: 7px;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(14, 14, 16, 0.25) 33% 35%, transparent 36% 64%, rgba(14, 14, 16, 0.25) 65% 67%, transparent 68%),
+    linear-gradient(180deg, transparent 45%, rgba(14, 14, 16, 0.25) 46% 54%, transparent 55%),
+    linear-gradient(135deg, #fbe7a1, #d7aa3a 55%, #f4d27a);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+}
+.vx-spyda-amount { align-self: center; display: flex; align-items: baseline; gap: 8px; text-shadow: 0 2px 16px rgba(14, 14, 16, 0.35); }
+.vx-spyda-amount strong { font-family: var(--font-display); font-size: clamp(34px, 7vw, 48px); font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.vx-spyda-amount span { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
+.vx-spyda-bottom { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.92; }
+
+/* In the shop grid the card sits in the media slot */
+.vx-product.is-spyda .vx-product-media { aspect-ratio: auto; display: grid; padding: 16px; background: radial-gradient(120% 120% at 50% 0%, #26262b, #151518); }
+.vx-product.is-spyda .vx-product-chip { display: none; }
+.vx-product:hover .vx-spyda-card { transform: translateY(-3px) rotate(-1deg); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 30px 60px -24px rgba(0, 0, 0, 0.9); }
+.vx-stock { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.vx-stock.is-low { color: var(--orange); }
+
+/* Scratch area */
+.vx-scratch { display: grid; gap: 12px; max-width: 440px; -webkit-user-select: none; user-select: none; }
+.vx-scratch-area code.is-revealed { -webkit-user-select: all; user-select: all; }
+.vx-scratch-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(14, 14, 16, 0.72);
+  text-transform: none;
+  letter-spacing: normal;
+  opacity: 1;
+}
+.vx-scratch-area code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--yellow);
+  word-break: break-all;
+  text-align: center;
+}
+.vx-scratch-area code.is-revealed { animation: vx-pop 0.5s var(--ease); }
+@keyframes vx-pop { from { transform: scale(0.92); opacity: 0.4; } to { transform: none; opacity: 1; } }
+.vx-scratch-layer { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; cursor: grab; touch-action: none; }
+.vx-scratch-layer:active { cursor: grabbing; }
+.vx-scratch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-spyda-sheen, .vx-spyda-card { transition: none; }
+  .vx-scratch-area code.is-revealed { animation: none; }
+}

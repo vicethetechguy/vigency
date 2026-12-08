@@ -17,8 +17,9 @@ export const CATEGORY_LABEL: Record<ProductCategory | 'skills', string> = {
  *   manual      the admin delivers it (e.g. account access) and marks the order delivered
  */
 export type Delivery = 'spyda_code' | 'download' | 'manual';
-export const SPYDA_CREDIT_AMOUNTS = [500, 1000, 2800] as const;
-export type SpydaCredit = (typeof SPYDA_CREDIT_AMOUNTS)[number];
+/** Quick picks in the admin; any whole amount from 1 to 1,000,000 credits is allowed. */
+export const SPYDA_CREDIT_SUGGESTIONS = [500, 1000, 2800, 5000] as const;
+export const MAX_SPYDA_CREDITS = 1_000_000;
 
 export type Product = {
   id: string;
@@ -32,7 +33,9 @@ export type Product = {
   /** Private: only shown to buyers on their dashboard. */
   deliveryUrl?: string;
   /** For Spyda codes. */
-  creditAmount?: SpydaCredit;
+  creditAmount?: number;
+  /** Spyda cards: how many generated codes are left to sell (public, computed). */
+  stockCount?: number;
   /** Shown before buying, e.g. "Delivered to your email within 24 hours". */
   deliveryNote?: string;
   hasImage: boolean;

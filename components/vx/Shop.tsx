@@ -11,6 +11,7 @@ import { deliveryText, productImageUrl } from "@/lib/product-media";
 import { Shell } from "./Chrome";
 import { BuyButton } from "./BuyProduct";
 import { CourseCard } from "./CourseCard";
+import { SpydaCard } from "./SpydaCard";
 
 type Tab = "all" | ProductCategory | "skills";
 const TABS: Tab[] = ["all", "spyda", "prompts", "skills", "tools"];
@@ -22,7 +23,9 @@ function ProductCard({ product }: { product: PublicProduct }) {
   return (
     <article className={`vx-product is-${product.category}`}>
       <div className="vx-product-media">
-        {product.hasImage ? (
+        {product.category === "spyda" && product.creditAmount ? (
+          <SpydaCard credits={product.creditAmount} />
+        ) : product.hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={productImageUrl(product)} alt="" loading="lazy" />
         ) : (
@@ -35,6 +38,9 @@ function ProductCard({ product }: { product: PublicProduct }) {
         <h3>{product.title}</h3>
         {product.summary && <p className="vx-muted">{product.summary}</p>}
         <p className="vx-product-delivery">{deliveryText(product)}</p>
+        {product.category === "spyda" && typeof product.stockCount === "number" && product.stockCount > 0 && (
+          <p className={`vx-stock${product.stockCount <= 3 ? " is-low" : ""}`}>{product.stockCount} {product.stockCount === 1 ? "card" : "cards"} left</p>
+        )}
         <div className="vx-course-foot">
           <div className="vx-price">
             <strong>{formatPrice(product.price)}</strong>

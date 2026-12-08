@@ -11,6 +11,7 @@ import { getSkill, type SkillSlug } from "@/lib/skills";
 import { Avatar, COMMUNITY_URL, external, Shell } from "./Chrome";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase-client";
 import { MiniCountdown } from "./Countdown";
+import { ScratchCode } from "./SpydaCard";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -38,6 +39,7 @@ export type DashboardOrder = {
   paidAt: number;
   status: "processing" | "delivered";
   code: string | null;
+  credits: number;
   downloadUrl: string | null;
   note: string | null;
 };
@@ -70,12 +72,8 @@ function OrderCard({ o }: { o: DashboardOrder }) {
         <span className="vx-muted" style={{ fontSize: 12.5 }}>{new Date(o.paidAt).toLocaleDateString("en-GB")} · {formatPrice(o.amountNGN)}</span>
       </div>
       <h3>{o.productTitle}</h3>
-      {o.code && (
-        <>
-          <CopyCode code={o.code} />
-          <p className="vx-muted" style={{ fontSize: 13 }}>Open Spyda, go to your wallet and redeem this code to add the credits.</p>
-        </>
-      )}
+      {o.code && o.delivery === "spyda_code" && <ScratchCode code={o.code} credits={o.credits} storageKey={`vg_scratched_${o.reference}`} />}
+      {o.code && o.delivery !== "spyda_code" && <CopyCode code={o.code} />}
       {o.downloadUrl && (
         <a href={o.downloadUrl} {...external} className="vx-btn vx-btn-yellow">Open your download <ArrowUpRight size={16} aria-hidden="true" /></a>
       )}

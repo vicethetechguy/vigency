@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { isAdmin } from '@/lib/admin-auth';
-import { deleteProduct, parseProductInput, saveProduct } from '@/lib/products';
+import { deleteProduct, getProduct, parseProductInput, saveProduct } from '@/lib/products';
+import { stockCount } from '@/lib/spyda-stock';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -28,6 +29,16 @@ export async function DELETE(request: Request, { params }: Ctx) {
   if (!isAdmin(request)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
   try {
+    const product = await getProduct(id);
+    if (product?.category === 'spyda') {
+      const left = await stockCount(id);
+      if (left > 0) {
+        return NextResponse.json(
+          { error: `This card still has ${left} unsold code${left === 1 ? '' : 's'} that already work in Spyda. Hide it from the shop instead, or sell the remaining codes first.` },
+          { status: 409 }
+        );
+      }
+    }
     await deleteProduct(id);
     revalidatePath('/shop');
     return NextResponse.json({ deleted: true });

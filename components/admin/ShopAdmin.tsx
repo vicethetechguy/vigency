@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { EyeOff, ImagePlus, Package, Pencil, Plus, RefreshCw, Star, Trash2, Upload, X } from 'lucide-react';
+import { EyeOff, ImagePlus, KeyRound, Package, Pencil, Plus, RefreshCw, Send, Star, Trash2, Upload, X } from 'lucide-react';
 import { formatPrice } from '@/lib/bootcamp-format';
-import { CATEGORY_LABEL, PRODUCT_CATEGORIES, SPYDA_CREDIT_AMOUNTS, type Product, type ProductCategory } from '@/lib/product-types';
+import { CATEGORY_LABEL, MAX_SPYDA_CREDITS, PRODUCT_CATEGORIES, SPYDA_CREDIT_SUGGESTIONS, type Product, type ProductCategory } from '@/lib/product-types';
+import { SpydaCard } from '@/components/vx/SpydaCard';
 import { productImageUrl } from '@/lib/product-media';
 import { ACCEPTED_IMAGE, resizeImage } from '@/lib/resize-image';
 
@@ -37,7 +38,8 @@ const empty = (category: ProductCategory = 'spyda'): Form => ({
   creditAmount: '1000',
   deliveryNote: '',
   featured: false,
-  published: true,
+  // Spyda cards start hidden: generate codes first, then post to the shop.
+  published: category !== 'spyda',
   soldOut: false,
 });
 
@@ -114,21 +116,28 @@ export function ShopAdmin({ password }: { password: string }) {
     }
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const save = async (e?: React.FormEvent, publish?: boolean) => {
+    e?.preventDefault();
     setSaving(true);
     setFormError('');
+    const body = publish === undefined ? form : { ...form, published: publish };
     try {
       const res = await fetch(editing?.id ? `/api/admin/products/${editing.id}` : '/api/admin/products', {
         method: editing?.id ? 'PUT' : 'POST',
         headers: { ...auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not save the product.');
-      setNotice(form.published ? `"${form.title}" is live in the shop.` : `"${form.title}" is saved but hidden.`);
-      setEditing(null);
       load();
+      if (form.category === 'spyda' && !editing?.id) {
+        // Stay on the new card so the admin can generate its codes, then post it.
+        setEditing({ id: data.product.id, current: data.product });
+        setNotice(`Spyda card created. Generate its codes below, then post it to the shop.`);
+        return;
+      }
+      setNotice(body.published ? `"${form.title}" is live in the shop.` : `"${form.title}" is saved but hidden.`);
+      setEditing(null);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Could not save the product.');
     } finally {
@@ -139,7 +148,8 @@ export function ShopAdmin({ password }: { password: string }) {
   const remove = async (p: Product) => {
     setConfirm(null);
     const res = await fetch(`/api/admin/products/${p.id}`, { method: 'DELETE', headers: auth });
-    setNotice(res.ok ? `"${p.title}" deleted.` : 'Could not delete the product.');
+    const data = await res.json().catch(() => ({}));
+    setNotice(res.ok ? `"${p.title}" deleted.` : data.error || 'Could not delete the product.');
     if (res.ok) load();
   };
 
@@ -211,11 +221,16 @@ export function ShopAdmin({ password }: { password: string }) {
 
                 {form.category === 'spyda' ? (
                   <div className="adm-field adm-full">
-                    <label htmlFor="pr-credits" className="adm-label">Credits in each code</label>
-                    <select id="pr-credits" className="adm-input" value={form.creditAmount} onChange={(e) => set('creditAmount', e.target.value)}>
-                      {SPYDA_CREDIT_AMOUNTS.map((n) => <option key={n} value={n}>{n.toLocaleString()} credits</option>)}
-                    </select>
-                    <p className="adm-hint">A fresh Spyda code is generated for the buyer automatically after they pay.</p>
+                    <label htmlFor="pr-credits" className="adm-label">Spyda credits on each card</label>
+                    <input id="pr-credits" type="number" min={1} max={MAX_SPYDA_CREDITS} step={1} inputMode="numeric" className="adm-input" value={form.creditAmount} onChange={(e) => set('creditAmount', e.target.value)} required />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {SPYDA_CREDIT_SUGGESTIONS.map((n) => (
+                        <button key={n} type="button" className={`btn btn-sm-adm ${Number(form.creditAmount) === n ? 'btn-ink' : 'btn-outline'}`} onClick={() => set('creditAmount', String(n))}>{n.toLocaleString()}</button>
+                      ))}
+                    </div>
+                    <p className="adm-hint">Each code you generate loads exactly this many credits in Spyda. To sell a different amount, create another card.</p>
+                    {editing.id && <SpydaCodes productId={editing.id} password={password} />}
+                    {!editing.id && <p className="adm-hint"><strong>Next:</strong> create the card, then generate its codes and post it to the shop.</p>}
                   </div>
                 ) : (
                   <fieldset className="adm-field adm-full">
@@ -247,7 +262,7 @@ export function ShopAdmin({ password }: { password: string }) {
                 </div>
 
                 <div className="adm-field adm-toggles adm-full">
-                  {([['featured', 'Feature it first'], ['published', 'Show in the shop'], ['soldOut', 'Sold out']] as const).map(([k, label]) => (
+                  {([['featured', 'Feature it first'], ['published', 'Show in the shop'], ['soldOut', 'Sold out']] as const).filter(([k]) => !(form.category === 'spyda' && k === 'published')).map(([k, label]) => (
                     <label key={k} className="adm-switch">
                       <input type="checkbox" checked={form[k]} onChange={(e) => set(k, e.target.checked)} />
                       <span className="adm-switch-track" aria-hidden="true"><span /></span>
@@ -257,6 +272,12 @@ export function ShopAdmin({ password }: { password: string }) {
                 </div>
               </div>
 
+              {form.category === 'spyda' ? (
+                <div className="adm-field">
+                  <span className="adm-label">How it looks in the shop</span>
+                  <SpydaCard credits={Math.max(0, Math.round(Number(form.creditAmount) || 0))} />
+                </div>
+              ) : (
               <div className="adm-field">
                 <span className="adm-label">Picture (optional)</span>
                 <label htmlFor="pr-image" className={`adm-drop adm-drop-wide${preview ? ' has-image' : ''}`}>
@@ -275,11 +296,23 @@ export function ShopAdmin({ password }: { password: string }) {
                   </div>
                 )}
               </div>
+              )}
             </div>
             <div className="adm-form-foot">
               {formError && <p role="alert" className="form-error">{formError}</p>}
               <button type="button" onClick={() => setEditing(null)} className="btn btn-ghost-adm">Cancel</button>
-              <button type="submit" disabled={saving} className="btn btn-ink">{saving ? 'Saving…' : editing.id ? 'Save changes' : 'Add to shop'}</button>
+              {form.category === 'spyda' ? (
+                <>
+                  <button type="submit" disabled={saving} className="btn btn-outline">{saving ? 'Saving…' : editing.id ? 'Save card' : 'Create card'}</button>
+                  {editing.id && (
+                    <button type="button" disabled={saving} className="btn btn-ink" onClick={() => save(undefined, !form.published)}>
+                      <Send size={14} /> {form.published ? 'Remove from shop' : 'Post to shop'}
+                    </button>
+                  )}
+                </>
+              ) : (
+                <button type="submit" disabled={saving} className="btn btn-ink">{saving ? 'Saving…' : editing.id ? 'Save changes' : 'Add to shop'}</button>
+              )}
             </div>
           </motion.form>
         )}
@@ -317,7 +350,7 @@ export function ShopAdmin({ password }: { password: string }) {
                     </div>
                     <p>
                       {formatPrice(p.price)} ·{' '}
-                      {p.delivery === 'spyda_code' ? `${p.creditAmount?.toLocaleString()} credit code, automatic` : p.delivery === 'download' ? 'Download link, instant' : 'You deliver it'}
+                      {p.delivery === 'spyda_code' ? `Spyda card · ${p.creditAmount?.toLocaleString()} credits` : p.delivery === 'download' ? 'Download link, instant' : 'You deliver it'}
                     </p>
                   </div>
                 </div>
@@ -340,6 +373,71 @@ export function ShopAdmin({ password }: { password: string }) {
           </ul>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Generated codes for one Spyda card: generate more, see what's left and what sold. */
+function SpydaCodes({ productId, password }: { productId: string; password: string }) {
+  const [stock, setStock] = useState<{ available: string[]; sold: string[] } | null>(null);
+  const [count, setCount] = useState('5');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  const load = useCallback(async () => {
+    const res = await fetch(`/api/admin/products/${productId}/codes`, { headers: { 'x-admin-password': password }, cache: 'no-store' });
+    if (res.ok) setStock(await res.json());
+  }, [productId, password]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const generate = async () => {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/admin/products/${productId}/codes`, {
+        method: 'POST',
+        headers: { 'x-admin-password': password, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ count: Number(count) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not generate codes.');
+      setStock({ available: data.available, sold: data.sold });
+      setMessage({ kind: 'ok', text: `${data.codes.length} new code${data.codes.length === 1 ? '' : 's'} generated${data.failed ? ` (${data.failed} failed)` : ''}.` });
+    } catch (err) {
+      setMessage({ kind: 'error', text: err instanceof Error ? err.message : 'Could not generate codes.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const mask = (c: string) => (c.length > 6 ? `${c.slice(0, 6)}${'•'.repeat(Math.max(4, c.length - 6))}` : c);
+
+  return (
+    <div className="panel" style={{ marginTop: 10, padding: 16, display: 'grid', gap: 12, background: 'var(--paper)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><KeyRound size={16} /> Codes for this card</strong>
+        <span className="muted" style={{ fontSize: 13 }}>
+          {stock ? `${stock.available.length} ready to sell · ${stock.sold.length} sold` : 'Loading…'}
+        </span>
+      </div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+        <label htmlFor="gen-count" className="sr-only">How many codes</label>
+        <input id="gen-count" type="number" min={1} max={20} className="adm-input" style={{ width: 90 }} value={count} onChange={(e) => setCount(e.target.value)} />
+        <button type="button" className="btn btn-pink btn-sm-adm" disabled={busy} onClick={generate}>
+          {busy ? <RefreshCw size={14} className="spin" /> : <KeyRound size={14} />} {busy ? 'Generating…' : 'Generate codes'}
+        </button>
+        <span className="adm-hint">Spyda creates real codes; each sale hands out one. Up to 20 at a time.</span>
+      </div>
+      {message && <p className={message.kind === 'ok' ? 'adm-hint' : 'form-error'} role="status" style={message.kind === 'ok' ? { color: '#1fa463', fontWeight: 600 } : undefined}>{message.text}</p>}
+      {stock && stock.available.length > 0 && (
+        <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: 0, padding: 0, listStyle: 'none' }} aria-label="Codes ready to sell">
+          {stock.available.slice(0, 30).map((c) => <li key={c}><code className="adm-code">{mask(c)}</code></li>)}
+          {stock.available.length > 30 && <li className="muted" style={{ fontSize: 12 }}>+{stock.available.length - 30} more</li>}
+        </ul>
+      )}
     </div>
   );
 }

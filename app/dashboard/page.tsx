@@ -56,6 +56,7 @@ export default async function Page({ searchParams }: Props) {
     status: o.status,
     // Only the buyer ever receives these.
     code: o.code ?? null,
+    credits: o.creditAmount ?? (Number(o.productTitle.replace(/[^0-9]/g, '')) || 0),
     downloadUrl: o.downloadUrl ?? null,
     note: o.note ?? null,
   }));

@@ -26,6 +26,8 @@ export type Order = {
   status: OrderStatus;
   /** Spyda credit code, once generated. */
   code?: string;
+  /** Credits on a Spyda card. */
+  creditAmount?: number;
   /** Private download link, copied from the product when paid. */
   downloadUrl?: string;
   /** Message from the admin to the buyer, e.g. access details. */
