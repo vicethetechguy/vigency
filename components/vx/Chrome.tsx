@@ -13,12 +13,13 @@ export const COMMUNITY_URL = "https://chat.whatsapp.com/FE1MVRwyBZf2zyQucuEkf1";
 export const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** The four menu destinations, in the order of the reference menu. */
+/** Main menu destinations (header, full-screen menu and footer). */
 export const MENU_LINKS = [
   { label: "Explore", href: "/explore" },
   { label: "Testimonials", href: "/testimonials" },
   { label: "Courses", href: "/courses" },
   { label: "Blog", href: "/blog" },
+  { label: "Shop", href: "/shop" },
 ] as const;
 
 /* ---------------------------------------------------------------- small pieces */
@@ -224,7 +225,6 @@ export function Footer() {
               {MENU_LINKS.map((l) => (
                 <li key={l.href}><StripeLink href={l.href}>{l.label}</StripeLink></li>
               ))}
-              <li><StripeLink href="/shop">Shop</StripeLink></li>
             </ul>
           </div>
           <div>
