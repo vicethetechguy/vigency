@@ -510,3 +510,12 @@ select.adm-input { appearance: none; background-image: linear-gradient(45deg, tr
   .adm-shell.is-collapsed .adm-nav-group { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 10px; }
   .adm-shell.is-collapsed .adm-nav-group:first-child { border-top: 0; padding-top: 0; }
 }
+
+/* Spyda card steps: create, generate codes, post */
+.adm-steps { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; counter-reset: st; }
+.adm-steps li { counter-increment: st; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.adm-steps li::before { content: counter(st); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gray); color: var(--ink); font-size: 12px; font-weight: 700; }
+.adm-steps li.is-current { color: var(--ink); font-weight: 700; }
+.adm-steps li.is-current::before { background: var(--pink); }
+.adm-steps li.is-done { color: var(--ink); }
+.adm-steps li.is-done::before { content: "✓"; background: var(--ink); color: #fff; }

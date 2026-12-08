@@ -21,7 +21,9 @@ export async function POST(request: Request) {
   const parsed = parseProductInput(await request.json().catch(() => null));
   if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
   try {
-    const product = await saveProduct(parsed.input);
+    // A new Spyda card has no codes yet: it is always created hidden, then codes are generated, then it is posted.
+    const input = parsed.input.category === 'spyda' ? { ...parsed.input, published: false } : parsed.input;
+    const product = await saveProduct(input);
     revalidatePath('/shop');
     return NextResponse.json({ product }, { status: 201 });
   } catch (error) {

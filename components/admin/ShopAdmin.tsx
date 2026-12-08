@@ -55,6 +55,8 @@ export function ShopAdmin({ password }: { password: string }) {
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
   const [confirm, setConfirm] = useState<string | null>(null);
+  /** Codes ready to sell on the Spyda card being edited (null until loaded). */
+  const [codeCount, setCodeCount] = useState<number | null>(null);
   const auth = { 'x-admin-password': password };
 
   const load = useCallback(async () => {
@@ -80,6 +82,7 @@ export function ShopAdmin({ password }: { password: string }) {
 
   const open = (next: { id?: string; current?: Product }, state: Form) => {
     setEditing(next);
+    setCodeCount(null);
     setForm(state);
     setFormError('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -229,8 +232,12 @@ export function ShopAdmin({ password }: { password: string }) {
                       ))}
                     </div>
                     <p className="adm-hint">Each code you generate loads exactly this many credits in Spyda. To sell a different amount, create another card.</p>
-                    {editing.id && <SpydaCodes productId={editing.id} password={password} />}
-                    {!editing.id && <p className="adm-hint"><strong>Next:</strong> create the card, then generate its codes and post it to the shop.</p>}
+                    <ol className="adm-steps" aria-label="Steps to sell a Spyda card">
+                      <li className={editing.id ? 'is-done' : 'is-current'}>Create the card</li>
+                      <li className={!editing.id ? '' : (codeCount ?? 0) > 0 ? 'is-done' : 'is-current'}>Generate its Spyda codes</li>
+                      <li className={form.published ? 'is-done' : editing.id && (codeCount ?? 0) > 0 ? 'is-current' : ''}>Post it to the shop</li>
+                    </ol>
+                    {editing.id && <SpydaCodes productId={editing.id} password={password} onCount={setCodeCount} />}
                   </div>
                 ) : (
                   <fieldset className="adm-field adm-full">
@@ -305,10 +312,17 @@ export function ShopAdmin({ password }: { password: string }) {
                 <>
                   <button type="submit" disabled={saving} className="btn btn-outline">{saving ? 'Saving…' : editing.id ? 'Save card' : 'Create card'}</button>
                   {editing.id && (
-                    <button type="button" disabled={saving} className="btn btn-ink" onClick={() => save(undefined, !form.published)}>
+                    <button
+                      type="button"
+                      disabled={saving || (!form.published && !codeCount)}
+                      className="btn btn-ink"
+                      onClick={() => save(undefined, !form.published)}
+                      title={!form.published && !codeCount ? 'Generate the Spyda codes first' : undefined}
+                    >
                       <Send size={14} /> {form.published ? 'Remove from shop' : 'Post to shop'}
                     </button>
                   )}
+                  {editing.id && !form.published && !codeCount && <span className="adm-hint">Generate codes first to post this card.</span>}
                 </>
               ) : (
                 <button type="submit" disabled={saving} className="btn btn-ink">{saving ? 'Saving…' : editing.id ? 'Save changes' : 'Add to shop'}</button>
@@ -378,7 +392,7 @@ export function ShopAdmin({ password }: { password: string }) {
 }
 
 /** Generated codes for one Spyda card: generate more, see what's left and what sold. */
-function SpydaCodes({ productId, password }: { productId: string; password: string }) {
+function SpydaCodes({ productId, password, onCount }: { productId: string; password: string; onCount: (n: number) => void }) {
   const [stock, setStock] = useState<{ available: string[]; sold: string[] } | null>(null);
   const [count, setCount] = useState('5');
   const [busy, setBusy] = useState(false);
@@ -386,8 +400,12 @@ function SpydaCodes({ productId, password }: { productId: string; password: stri
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/products/${productId}/codes`, { headers: { 'x-admin-password': password }, cache: 'no-store' });
-    if (res.ok) setStock(await res.json());
-  }, [productId, password]);
+    if (res.ok) {
+      const data = await res.json();
+      setStock(data);
+      onCount(data.available.length);
+    }
+  }, [productId, password, onCount]);
 
   useEffect(() => {
     load();
@@ -405,6 +423,7 @@ function SpydaCodes({ productId, password }: { productId: string; password: stri
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not generate codes.');
       setStock({ available: data.available, sold: data.sold });
+      onCount(data.available.length);
       setMessage({ kind: 'ok', text: `${data.codes.length} new code${data.codes.length === 1 ? '' : 's'} generated${data.failed ? ` (${data.failed} failed)` : ''}.` });
     } catch (err) {
       setMessage({ kind: 'error', text: err instanceof Error ? err.message : 'Could not generate codes.' });

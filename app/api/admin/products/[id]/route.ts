@@ -15,6 +15,11 @@ export async function PUT(request: Request, { params }: Ctx) {
   const parsed = parseProductInput(await request.json().catch(() => null));
   if ('error' in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
   try {
+    // Posting a hidden Spyda card needs codes first. (A live card that later sells out can still be edited.)
+    const before = await getProduct(id);
+    if (parsed.input.category === 'spyda' && parsed.input.published && !before?.published && (await stockCount(id)) === 0) {
+      return NextResponse.json({ error: 'Generate the Spyda codes first, then post the card to the shop.' }, { status: 409 });
+    }
     const product = await saveProduct(parsed.input, id);
     revalidatePath('/shop');
     return NextResponse.json({ product });
