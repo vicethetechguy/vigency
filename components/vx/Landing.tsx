@@ -36,6 +36,32 @@ const FAQ = [
   ["Where do classes happen?", "Live on Zero Club. Your dashboard explains how to join and what to prepare."],
 ];
 
+/** The hero's changing word: Learn → Create → Earn, sliding up in turn. "with AI" stays put. */
+function RotatingWord({ words }: { words: string[] }) {
+  const [i, setI] = useState(0);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const t = setInterval(() => setI((n) => (n + 1) % words.length), 2400);
+    return () => clearInterval(t);
+  }, [words.length]);
+  return (
+    <motion.span className="vx-rotator" layout transition={{ duration: 0.5, ease: EASE }} aria-hidden="true">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span
+          key={words[i]}
+          className="vx-rotator-word"
+          initial={reduce ? { opacity: 0 } : { y: "70%", opacity: 0, filter: "blur(8px)" }}
+          animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+          exit={reduce ? { opacity: 0 } : { y: "-70%", opacity: 0, filter: "blur(8px)" }}
+          transition={{ duration: reduce ? 0.2 : 0.55, ease: EASE }}
+        >
+          {words[i]}
+        </motion.span>
+      </AnimatePresence>
+    </motion.span>
+  );
+}
+
 function FeatureCarousel({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1);
@@ -160,8 +186,10 @@ export function Landing({
       {/* ---------- Hero (reference screen 1) ---------- */}
       <section className="vx-wrap vx-hero" aria-labelledby="hero-title">
         <motion.div className="vx-hero-copy" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
-          <h1 id="hero-title">
-            Learn, create <br />and earn with <em>AI</em>
+          <h1 id="hero-title" aria-label="Learn, create and earn with AI">
+            <RotatingWord words={["Learn", "Create", "Earn"]} />
+            <br />
+            <span aria-hidden="true">with AI</span>
           </h1>
           <p className="vx-hero-lead" style={{ marginTop: 18 }}>
             Do in under two days what top professionals take one to three months to do. Explore real projects made with AI, then get the course that teaches them.

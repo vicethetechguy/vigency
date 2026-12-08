@@ -4,25 +4,39 @@ import { currentUser } from "@/lib/auth";
 import { getBootcamp } from "@/lib/bootcamps";
 import { confirmCoursePayment } from "@/lib/course-payments";
 import { getUserEnrollments } from "@/lib/enrollments";
-import { Dashboard, type DashboardCourse } from "@/components/vx/Dashboard";
+import { getUserOrders } from "@/lib/orders";
+import { confirmProductPayment } from "@/lib/product-payments";
+import { Dashboard, type DashboardCourse, type DashboardOrder } from "@/components/vx/Dashboard";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My dashboard | Vigency", robots: { index: false } };
 
-type Props = { searchParams: Promise<{ reference?: string; trxref?: string; paid?: string }> };
+type Props = { searchParams: Promise<{ reference?: string; trxref?: string; paid?: string; bought?: string }> };
 
 export default async function Page({ searchParams }: Props) {
   const user = await currentUser();
   const sp = await searchParams;
   if (!user) {
-    const back = sp.reference ? `/dashboard?reference=${encodeURIComponent(sp.reference)}` : "/dashboard";
+    const back = sp.reference ? `/dashboard?reference=${encodeURIComponent(sp.reference)}${sp.bought ? `&bought=${encodeURIComponent(sp.bought)}` : ""}` : "/dashboard";
     redirect(`/signin?next=${encodeURIComponent(back)}`);
   }
 
   // Coming back from Paystack: confirm the payment with Paystack before showing the course.
   let notice: { kind: "success" | "error"; text: string } | null = null;
   const reference = sp.reference || sp.trxref;
-  if (reference) {
+  if (reference && sp.bought) {
+    // Coming back from a shop purchase.
+    const result = await confirmProductPayment(reference, user.id).catch(() => ({ ok: false as const, reason: "We could not confirm this payment yet." }));
+    notice = result.ok
+      ? {
+          kind: "success",
+          text:
+            result.order.status === "delivered"
+              ? `Payment confirmed. Your ${result.order.productTitle} is ready below.`
+              : `Payment confirmed. We’re preparing your ${result.order.productTitle}; you’ll see it below once it’s delivered.`,
+        }
+      : { kind: "error", text: `${result.reason} If you were charged, refresh in a minute or contact us on WhatsApp with reference ${reference}.` };
+  } else if (reference) {
     const result = await confirmCoursePayment(reference, user.id).catch(() => ({ ok: false as const, reason: "We could not confirm this payment yet." }));
     notice = result.ok
       ? { kind: "success", text: "Payment confirmed. You’re in! Join the waiting room below." }
@@ -32,6 +46,19 @@ export default async function Page({ searchParams }: Props) {
   }
 
   const enrollments = await getUserEnrollments(user.id).catch(() => []);
+  const orders: DashboardOrder[] = (await getUserOrders(user.id).catch(() => [])).map((o) => ({
+    reference: o.reference,
+    productTitle: o.productTitle,
+    category: o.category,
+    delivery: o.delivery,
+    amountNGN: o.amountNGN,
+    paidAt: o.paidAt,
+    status: o.status,
+    // Only the buyer ever receives these.
+    code: o.code ?? null,
+    downloadUrl: o.downloadUrl ?? null,
+    note: o.note ?? null,
+  }));
   const courses: DashboardCourse[] = (
     await Promise.all(
       enrollments.map(async (e) => {
@@ -55,5 +82,5 @@ export default async function Page({ searchParams }: Props) {
     )
   ).sort((a, b) => (sp.paid === a.bootcampId ? -1 : sp.paid === b.bootcampId ? 1 : b.paidAt - a.paidAt));
 
-  return <Dashboard user={{ name: user.name, email: user.email }} courses={courses} notice={notice} />;
+  return <Dashboard user={{ name: user.name, email: user.email }} courses={courses} orders={orders} notice={notice} />;
 }

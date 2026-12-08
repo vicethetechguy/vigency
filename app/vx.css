@@ -942,3 +942,43 @@
   .vx-footer-base { grid-column: 1 / -1; }
   .vx-faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 40px; }
 }
+
+/* ---------- Shop (components/vx/Shop.tsx) ---------- */
+.vx-product-grid { display: grid; gap: 14px; grid-template-columns: 1fr; margin-top: 24px; }
+.vx-product { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--r-lg); background: var(--panel); transition: transform 0.35s var(--ease); }
+.vx-product:hover { transform: translateY(-4px); }
+.vx-product-media { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--panel-2); }
+.vx-product-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vx-product-blank { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); }
+.vx-product.is-spyda .vx-product-blank { background: var(--yellow); }
+.vx-product.is-prompts .vx-product-blank { background: var(--pink); }
+.vx-product.is-tools .vx-product-blank { background: var(--purple); }
+.vx-product-chip { position: absolute; top: 12px; left: 12px; background: var(--ink); color: var(--text); }
+.vx-product-sold { position: absolute; top: 12px; right: 12px; background: var(--orange); color: var(--ink); }
+.vx-product-body { display: grid; gap: 10px; flex: 1; align-content: start; padding: 18px; }
+.vx-product-body h3 { font-size: 22px; }
+.vx-product-body .vx-muted { font-size: 14px; }
+.vx-product-delivery { font-size: 12.5px; color: var(--yellow); font-weight: 600; }
+.vx-product-body .vx-course-foot { margin-top: auto; padding-top: 6px; }
+
+/* ---------- Dashboard purchases ---------- */
+.vx-orders { display: grid; gap: 12px; }
+.vx-order { display: grid; gap: 12px; padding: 18px; border-radius: var(--r-lg); background: var(--panel); border: 1px solid var(--line); }
+.vx-order-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.vx-order h3 { font-size: 22px; }
+.vx-order .vx-status.is-processing { background: var(--orange); }
+.vx-code-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--yellow); color: var(--ink); }
+.vx-code-box code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 18px; font-weight: 700; letter-spacing: 0.06em; word-break: break-all; }
+.vx-code-box .vx-btn { background: var(--ink); color: var(--yellow); }
+.vx-order-note { padding: 12px 14px; border-radius: 12px; background: var(--panel-2); font-size: 14px; white-space: pre-line; }
+
+/* ---------- Rotating hero word ---------- */
+.vx-rotator { position: relative; display: inline-grid; vertical-align: bottom; color: var(--yellow); }
+.vx-rotator-word { grid-area: 1 / 1; display: inline-block; white-space: nowrap; }
+
+@media (min-width: 600px) {
+  .vx-product-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .vx-product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+}

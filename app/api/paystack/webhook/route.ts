@@ -14,6 +14,7 @@ import {
 } from "@/lib/webhook-dedup";
 import { generateSpydaCoupon } from "@/lib/spyda";
 import { COURSE_PRODUCT, confirmCoursePayment } from "@/lib/course-payments";
+import { SHOP_PRODUCT, confirmProductPayment } from "@/lib/product-payments";
 import { storePayment } from "@/lib/redis";
 import {
   lookupReferrer,
@@ -66,6 +67,14 @@ export async function POST(request: Request) {
 
   const transaction = payload.data;
   const metadata = transaction?.metadata;
+
+  // Shop purchases: re-verify with Paystack, create the order and deliver (idempotent, like the dashboard redirect).
+  if ((metadata as { product_type?: string } | undefined)?.product_type === SHOP_PRODUCT) {
+    if (!transaction?.reference) return NextResponse.json({ error: "Missing reference." }, { status: 400 });
+    const result = await confirmProductPayment(transaction.reference);
+    if (!result.ok) console.error("Shop webhook could not create order", transaction.reference, result.reason);
+    return NextResponse.json({ received: true });
+  }
 
   // Course purchases: re-verify with Paystack and enrol (the dashboard redirect does the same; both are idempotent).
   if ((metadata as { product_type?: string } | undefined)?.product_type === COURSE_PRODUCT) {

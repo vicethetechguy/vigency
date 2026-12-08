@@ -1,7 +1,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, CalendarDays, LogOut } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, LogOut } from "lucide-react";
+import { CATEGORY_LABEL, type Delivery, type ProductCategory } from "@/lib/product-types";
 import { StripeLink, useStripeNav } from "@/components/StripeTransition";
 import { SKILL_ICONS } from "@/components/skillIcons";
 import { formatPrice, formatStartDate } from "@/lib/bootcamp-format";
@@ -26,6 +28,69 @@ export type DashboardCourse = {
   paidAt: number;
   reference: string;
 };
+
+export type DashboardOrder = {
+  reference: string;
+  productTitle: string;
+  category: ProductCategory;
+  delivery: Delivery;
+  amountNGN: number;
+  paidAt: number;
+  status: "processing" | "delivered";
+  code: string | null;
+  downloadUrl: string | null;
+  note: string | null;
+};
+
+function CopyCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="vx-code-box">
+      <code>{code}</code>
+      <button
+        type="button"
+        className="vx-btn vx-btn-sm"
+        onClick={() => navigator.clipboard.writeText(code).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); })}
+      >
+        {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />} {copied ? "Copied" : "Copy code"}
+      </button>
+    </div>
+  );
+}
+
+function OrderCard({ o }: { o: DashboardOrder }) {
+  const delivered = o.status === "delivered";
+  return (
+    <article className="vx-order">
+      <div className="vx-order-top">
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <span className={`vx-status${delivered ? "" : " is-processing"}`}>{delivered ? "Delivered" : "Processing"}</span>
+          <span className="vx-chip">{CATEGORY_LABEL[o.category]}</span>
+        </div>
+        <span className="vx-muted" style={{ fontSize: 12.5 }}>{new Date(o.paidAt).toLocaleDateString("en-GB")} · {formatPrice(o.amountNGN)}</span>
+      </div>
+      <h3>{o.productTitle}</h3>
+      {o.code && (
+        <>
+          <CopyCode code={o.code} />
+          <p className="vx-muted" style={{ fontSize: 13 }}>Open Spyda, go to your wallet and redeem this code to add the credits.</p>
+        </>
+      )}
+      {o.downloadUrl && (
+        <a href={o.downloadUrl} {...external} className="vx-btn vx-btn-yellow">Open your download <ArrowUpRight size={16} aria-hidden="true" /></a>
+      )}
+      {o.note && <p className="vx-order-note">{o.note}</p>}
+      {!delivered && !o.note && (
+        <p className="vx-muted" style={{ fontSize: 13.5 }}>
+          {o.delivery === "spyda_code"
+            ? "Your code is being generated. Refresh in a minute; if it doesn’t appear, message us with your reference."
+            : "We’re preparing this for you. It usually takes under 24 hours; you’ll see the details here."}
+        </p>
+      )}
+      <p className="vx-muted" style={{ fontSize: 12 }}>Reference {o.reference}</p>
+    </article>
+  );
+}
 
 function WaitingRoom({ c }: { c: DashboardCourse }) {
   return (
@@ -59,10 +124,12 @@ function WaitingRoom({ c }: { c: DashboardCourse }) {
 export function Dashboard({
   user,
   courses,
+  orders,
   notice,
 }: {
   user: { name: string; email: string };
   courses: DashboardCourse[];
+  orders: DashboardOrder[];
   notice: { kind: "success" | "error"; text: string } | null;
 }) {
   const go = useStripeNav();
@@ -142,6 +209,15 @@ export function Dashboard({
                 </motion.article>
               );
             })
+          )}
+
+          {orders.length > 0 && (
+            <section aria-labelledby="purchases-title" style={{ display: "grid", gap: 14, marginTop: 16 }}>
+              <h2 id="purchases-title" className="vx-h2" style={{ fontSize: "clamp(28px, 1rem + 2vw, 44px)" }}>My purchases</h2>
+              <div className="vx-orders">
+                {orders.map((o) => <OrderCard key={o.reference} o={o} />)}
+              </div>
+            </section>
           )}
         </div>
       </div>

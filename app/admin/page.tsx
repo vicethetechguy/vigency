@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowUpRight, Asterisk, CalendarDays, CreditCard, Eye, EyeOff, FileText, Gift, GraduationCap, Images, Lock, MessageCircle,
+  ArrowUpRight, Asterisk, CalendarDays, CreditCard, Eye, EyeOff, FileText, Gift, GraduationCap, Images, Lock, MessageCircle, Package, ShoppingBag,
   LogOut, RefreshCw, Settings, Ticket, TrendingUp, Users,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
@@ -14,8 +14,10 @@ import { ReviewsAdmin } from '@/components/admin/ReviewsAdmin';
 import { BlogAdmin } from '@/components/admin/BlogAdmin';
 import { EnrollmentsAdmin } from '@/components/admin/EnrollmentsAdmin';
 import { SystemCheck } from '@/components/admin/SystemCheck';
+import { ShopAdmin } from '@/components/admin/ShopAdmin';
+import { OrdersAdmin } from '@/components/admin/OrdersAdmin';
 
-type Tab = 'works' | 'bootcamps' | 'blog' | 'reviews' | 'enrollments' | 'payments' | 'referrals' | 'settings';
+type Tab = 'works' | 'bootcamps' | 'shop' | 'blog' | 'reviews' | 'orders' | 'enrollments' | 'payments' | 'referrals' | 'settings';
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: typeof Images }[] }[] = [
   {
@@ -23,6 +25,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: typeof Images
     items: [
       { id: 'works', label: 'Works', icon: Images },
       { id: 'bootcamps', label: 'Courses', icon: CalendarDays },
+      { id: 'shop', label: 'Shop', icon: Package },
       { id: 'blog', label: 'Blog', icon: FileText },
       { id: 'reviews', label: 'Comments', icon: MessageCircle },
     ],
@@ -30,6 +33,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: typeof Images
   {
     group: 'Business',
     items: [
+      { id: 'orders', label: 'Orders', icon: ShoppingBag },
       { id: 'enrollments', label: 'Enrolments', icon: GraduationCap },
       { id: 'payments', label: 'Spyda payments', icon: CreditCard },
       { id: 'referrals', label: 'Referrals', icon: Users },
@@ -420,6 +424,12 @@ export default function AdminPage() {
           )}
           {activeTab === 'bootcamps' && (
             <Page key="bootcamps" id="bootcamps"><BootcampsAdmin password={password} /></Page>
+          )}
+          {activeTab === 'shop' && (
+            <Page key="shop" id="shop"><ShopAdmin password={password} /></Page>
+          )}
+          {activeTab === 'orders' && (
+            <Page key="orders" id="orders"><OrdersAdmin password={password} /></Page>
           )}
           {activeTab === 'blog' && (
             <Page key="blog" id="blog"><BlogAdmin password={password} /></Page>
