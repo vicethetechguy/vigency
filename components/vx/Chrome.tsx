@@ -224,6 +224,7 @@ export function Footer() {
               {MENU_LINKS.map((l) => (
                 <li key={l.href}><StripeLink href={l.href}>{l.label}</StripeLink></li>
               ))}
+              <li><StripeLink href="/shop">Shop</StripeLink></li>
             </ul>
           </div>
           <div>

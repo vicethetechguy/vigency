@@ -282,8 +282,15 @@
 @keyframes vx-marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Landing hero ---------- */
-.vx-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding-top: 22px; }
+.vx-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy" "people" "feature" "dots";
+  gap: 22px;
+  padding-top: 22px;
+}
 .vx-hero > * { min-width: 0; }
+.vx-hero-copy { grid-area: copy; }
 .vx-hero h1 {
   font-size: clamp(44px, 1rem + 8.2vw, 116px);
   line-height: 0.95;
@@ -292,15 +299,17 @@
 .vx-hero h1 em { font-style: normal; color: var(--yellow); }
 .vx-hero-lead { max-width: 44ch; color: var(--muted); font-size: 16px; }
 .vx-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+/* The carousel's stage and dots sit directly in the hero grid. */
+.vx-hero .vx-feature { display: contents; }
+.vx-hero .vx-feature-stage { grid-area: feature; }
+.vx-hero .vx-dots { grid-area: dots; margin-top: -6px; }
+/* Skill / reviewer pills wrap onto new lines instead of being cut off. */
 .vx-people {
+  grid-area: people;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 2px var(--gutter);
 }
-.vx-people::-webkit-scrollbar { display: none; }
 .vx-person {
   display: inline-flex;
   align-items: center;
@@ -901,9 +910,18 @@
   .vx-section { padding-top: 112px; }
   .vx-header-nav { display: flex; }
   .vx-header-actions .vx-btn { display: inline-flex; }
-  .vx-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: 40px; padding-top: 34px; }
+  .vx-hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas: "copy feature" "people dots";
+    align-items: stretch;
+    gap: 24px 40px;
+    padding-top: 34px;
+  }
+  .vx-hero-copy { align-self: end; }
+  /* Card height follows the headline block, so it ends level with the buttons. */
+  .vx-hero .vx-feature-stage { aspect-ratio: auto; height: 100%; min-height: 440px; max-height: none; }
+  .vx-hero .vx-dots { align-self: start; margin-top: 0; }
   .vx-hero-copy { display: grid; gap: 24px; }
-  .vx-feature-stage { aspect-ratio: 4 / 4.6; }
   .vx-project-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .vx-skill-grid { grid-template-columns: repeat(6, 1fr); }
   .vx-skill-cell { grid-column: span 2; }

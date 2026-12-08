@@ -58,7 +58,12 @@ function FeatureCarousel({ slides }: { slides: Slide[] }) {
 
   return (
     <div className="vx-feature">
-      <div className="vx-feature-stage">
+      <motion.div
+        className="vx-feature-stage"
+        initial={{ opacity: 0, x: 40 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}
+      >
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
             key={slide.id}
@@ -106,7 +111,7 @@ function FeatureCarousel({ slides }: { slides: Slide[] }) {
         <StripeLink href={slide.href} className="vx-corner" aria-label={`Open ${slide.title}`}>
           <span><LayoutGrid size={18} /></span>
         </StripeLink>
-      </div>
+      </motion.div>
       {slides.length > 1 && (
         <div className="vx-dots" role="group" aria-label="Choose a featured project">
           {slides.map((s, i) => (
@@ -165,21 +170,19 @@ export function Landing({
             <StripeLink href="/explore" className="vx-btn vx-btn-yellow">Explore projects <ArrowRight size={18} /></StripeLink>
             <StripeLink href="/courses" className="vx-btn vx-btn-line">See courses</StripeLink>
           </div>
-          <ul className="vx-people" aria-label={reviews.length ? "Recent reviews" : "Skills"} style={{ marginTop: 22 }}>
-            {people.map((p) => (
-              <li key={p.key} className="vx-person">
-                <Avatar seed={p.name} />
-                <span>
-                  <strong>{p.name}</strong>
-                  <span>{p.sub}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
         </motion.div>
-        <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.1 }}>
-          <FeatureCarousel slides={slides} />
-        </motion.div>
+        <FeatureCarousel slides={slides} />
+        <motion.ul className="vx-people" aria-label={reviews.length ? "Recent reviews" : "Skills"} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}>
+          {people.map((p) => (
+            <li key={p.key} className="vx-person">
+              <Avatar seed={p.name} />
+              <span>
+                <strong>{p.name}</strong>
+                <span>{p.sub}</span>
+              </span>
+            </li>
+          ))}
+        </motion.ul>
       </section>
 
       {/* ---------- Explore by skill ---------- */}
