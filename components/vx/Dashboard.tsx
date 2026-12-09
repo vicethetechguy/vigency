@@ -40,6 +40,7 @@ export type DashboardOrder = {
   status: "processing" | "delivered";
   code: string | null;
   credits: number;
+  creditKind: "ai" | "download";
   downloadUrl: string | null;
   note: string | null;
 };
@@ -72,7 +73,7 @@ function OrderCard({ o }: { o: DashboardOrder }) {
         <span className="vx-muted" style={{ fontSize: 12.5 }}>{new Date(o.paidAt).toLocaleDateString("en-GB")} · {formatPrice(o.amountNGN)}</span>
       </div>
       <h3>{o.productTitle}</h3>
-      {o.code && o.delivery === "spyda_code" && <ScratchCode code={o.code} credits={o.credits} storageKey={`vg_scratched_${o.reference}`} />}
+      {o.code && o.delivery === "spyda_code" && <ScratchCode code={o.code} credits={o.credits} kind={o.creditKind} storageKey={`vg_scratched_${o.reference}`} />}
       {o.code && o.delivery !== "spyda_code" && <CopyCode code={o.code} />}
       {o.downloadUrl && (
         <a href={o.downloadUrl} {...external} className="vx-btn vx-btn-yellow">Open your download <ArrowUpRight size={16} aria-hidden="true" /></a>

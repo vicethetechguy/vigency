@@ -11,7 +11,8 @@ import { deliveryText, productImageUrl } from "@/lib/product-media";
 import { Shell } from "./Chrome";
 import { BuyButton } from "./BuyProduct";
 import { CourseCard } from "./CourseCard";
-import { SpydaCard } from "./SpydaCard";
+import { AnimatedSpydaCard } from "./SpydaCard";
+import { StripeLink } from "@/components/StripeTransition";
 
 type Tab = "all" | ProductCategory | "skills";
 const TABS: Tab[] = ["all", "spyda", "prompts", "skills", "tools"];
@@ -23,9 +24,7 @@ function ProductCard({ product }: { product: PublicProduct }) {
   return (
     <article className={`vx-product is-${product.category}`}>
       <div className="vx-product-media">
-        {product.category === "spyda" && product.creditAmount ? (
-          <SpydaCard credits={product.creditAmount} />
-        ) : product.hasImage ? (
+        {product.hasImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={productImageUrl(product)} alt="" loading="lazy" />
         ) : (
@@ -53,14 +52,49 @@ function ProductCard({ product }: { product: PublicProduct }) {
   );
 }
 
+/** Spyda cards stand on their own (no box around them); tapping one opens its page. */
+function SpydaRow({ cards }: { cards: PublicProduct[] }) {
+  return (
+    <section aria-labelledby="spyda-cards-title">
+      <div className="vx-shop-section-head">
+        <h2 id="spyda-cards-title">Spyda Cards</h2>
+        <p>Tap a card to see what its credits can do on Spyda.</p>
+      </div>
+      <ul className="vx-spyda-row">
+        {cards.map((c, i) => {
+          const left = c.stockCount ?? 0;
+          const out = c.soldOut || left === 0;
+          return (
+            <li key={c.id}>
+              <StripeLink href={`/shop/spyda/${c.id}`} className={`vx-spyda-item${out ? " is-soldout" : ""}`} aria-label={`${c.title}. ${formatPrice(c.price)}.${out ? " Sold out." : ""} See what the credits can do.`}>
+                <AnimatedSpydaCard credits={c.creditAmount ?? 0} kind={c.creditKind ?? "ai"} delay={Math.min(i, 5) * 0.12} />
+                <span className="vx-spyda-meta">
+                  <strong>{c.title}</strong>
+                  <span className="vx-price"><strong>{formatPrice(c.price)}</strong>{c.originalPrice ? <s>{formatPrice(c.originalPrice)}</s> : null}</span>
+                  <small>
+                    {out ? <span className="is-out">Sold out</span> : left <= 3 ? <span className="is-low">Only {left} left</span> : `${left} cards left`}
+                  </small>
+                </span>
+              </StripeLink>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function ShopBody({ products, courses }: { products: PublicProduct[]; courses: Course[] }) {
   const params = useSearchParams();
   const initial = TABS.includes(params.get("c") as Tab) ? (params.get("c") as Tab) : "all";
   const [tab, setTab] = useState<Tab>(initial);
 
-  const shown = useMemo(() => (tab === "all" ? products : products.filter((p) => p.category === tab)), [products, tab]);
+  const spydaCards = useMemo(() => products.filter((p) => p.category === "spyda" && p.creditAmount), [products]);
+  const others = useMemo(() => products.filter((p) => p.category !== "spyda"), [products]);
+  const shown = useMemo(() => (tab === "all" ? others : tab === "spyda" ? [] : others.filter((p) => p.category === tab)), [others, tab]);
+  const showSpyda = (tab === "all" || tab === "spyda") && spydaCards.length > 0;
   const showCourses = tab === "all" || tab === "skills";
-  const empty = (tab === "skills" ? courses.length === 0 : shown.length === 0 && (!showCourses || courses.length === 0));
+  const empty = tab === "skills" ? courses.length === 0 : shown.length === 0 && !showSpyda && (!showCourses || courses.length === 0);
 
   return (
     <>
@@ -79,6 +113,7 @@ function ShopBody({ products, courses }: { products: PublicProduct[]; courses: C
         </div>
       ) : (
         <>
+          {showSpyda && <SpydaRow cards={spydaCards} />}
           {tab !== "skills" && shown.length > 0 && (
             <motion.ul className="vx-product-grid" layout>
               <AnimatePresence mode="popLayout">

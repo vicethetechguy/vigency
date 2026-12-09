@@ -15,13 +15,13 @@ const soldKey = (id: string) => `spyda:sold:${id}`;
 export const MAX_CODES_PER_BATCH = 20;
 
 /** Generates `count` codes with Spyda and adds them to the card's stock. Returns the new codes. */
-export async function generateStock(productId: string, credits: number, count: number): Promise<{ codes: string[]; failed: number; reason?: string }> {
+export async function generateStock(productId: string, credits: number, count: number, creditKind?: string): Promise<{ codes: string[]; failed: number; reason?: string }> {
   const n = Math.max(1, Math.min(MAX_CODES_PER_BATCH, Math.round(count)));
   const codes: string[] = [];
   let reason: string | undefined;
   for (let i = 0; i < n; i++) {
     try {
-      const coupon = await generateSpydaCoupon(credits);
+      const coupon = await generateSpydaCoupon(credits, creditKind);
       if (coupon?.code) codes.push(coupon.code);
     } catch (error) {
       console.error('Spyda code generation failed', error);

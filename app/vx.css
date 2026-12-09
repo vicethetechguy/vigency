@@ -1098,3 +1098,95 @@
   .vx-spyda-sheen, .vx-spyda-card { transition: none; }
   .vx-scratch-area code.is-revealed { animation: none; }
 }
+
+/* ---------- Spyda card: credit types ---------- */
+.vx-spyda-card.is-download {
+  background:
+    radial-gradient(140% 110% at 0% 0%, rgba(249, 200, 14, 1) 0%, rgba(249, 200, 14, 0) 60%),
+    radial-gradient(120% 110% at 100% 100%, rgba(255, 106, 42, 1) 0%, rgba(255, 106, 42, 0) 62%),
+    radial-gradient(90% 90% at 100% 0%, rgba(176, 92, 255, 0.85) 0%, rgba(176, 92, 255, 0) 55%),
+    linear-gradient(135deg, #f9c80e, #ff6a2a);
+}
+.vx-spyda-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; white-space: nowrap; }
+.vx-spyda-card { container-type: inline-size; }
+@container (max-width: 330px) { .vx-spyda-foot > span:last-child { display: none; } }
+.vx-spyda-kind {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(14, 14, 16, 0.55);
+  backdrop-filter: blur(6px);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Premium motion ---------- */
+.vx-spyda-stage { perspective: 1100px; }
+.vx-spyda-tilt { transform-style: preserve-3d; will-change: transform; border-radius: 22px; }
+.vx-spyda-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(60% 60% at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.35), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+.vx-spyda-tilt:hover .vx-spyda-glare { opacity: 1; }
+.vx-spyda-stage.is-animated .vx-spyda-tilt { animation: vx-float 6s ease-in-out infinite; animation-delay: var(--float-delay, 0s); }
+.vx-spyda-stage.is-animated .vx-spyda-sheen { animation: vx-holo 5.5s var(--ease) infinite; animation-delay: calc(var(--float-delay, 0s) + 1.2s); }
+.vx-spyda-stage.is-animated .vx-spyda-card { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, 0 30px 60px -28px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.vx-spyda-stage.is-animated .vx-spyda-chip { animation: vx-chip 5.5s ease-in-out infinite; }
+@keyframes vx-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+@keyframes vx-holo {
+  0% { transform: translateX(-60%); opacity: 0; }
+  12% { opacity: 1; }
+  40% { transform: translateX(60%); opacity: 0; }
+  100% { transform: translateX(60%); opacity: 0; }
+}
+@keyframes vx-chip {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+
+/* ---------- Shop: Spyda cards row ---------- */
+.vx-spyda-row { display: grid; gap: 34px 26px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); margin-top: 24px; }
+.vx-spyda-item { display: grid; gap: 14px; justify-items: stretch; max-width: 440px; text-decoration: none; color: inherit; border-radius: 22px; }
+.vx-spyda-item:focus-visible { outline: 2px solid var(--yellow); outline-offset: 6px; }
+.vx-spyda-meta { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; padding: 0 4px; }
+.vx-spyda-meta strong { font-size: 16px; font-weight: 600; }
+.vx-spyda-meta .vx-price strong { font-size: 20px; }
+.vx-spyda-meta small { width: 100%; font-size: 12.5px; color: var(--muted); }
+.vx-spyda-meta .is-low { color: var(--orange); font-weight: 700; }
+.vx-spyda-meta .is-out { color: var(--muted); font-weight: 700; }
+.vx-spyda-item.is-soldout .vx-spyda-card { filter: grayscale(0.85) brightness(0.7); }
+.vx-shop-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 30px; }
+.vx-shop-section-head h2 { font-size: clamp(24px, 1rem + 1.6vw, 36px); }
+.vx-shop-section-head p { color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+
+/* ---------- Spyda card page ---------- */
+.vx-card-page { display: grid; gap: 28px; padding-top: 14px; }
+.vx-card-page-visual { display: grid; place-items: center; padding: 30px 10px; border-radius: var(--r-xl); background: radial-gradient(120% 120% at 50% 0%, #26262b, #121214); }
+.vx-card-page-visual .vx-spyda-stage { width: min(100%, 460px); }
+.vx-card-page-info { display: grid; gap: 18px; align-content: start; }
+.vx-card-page-info h1 { font-size: clamp(32px, 1rem + 3vw, 54px); }
+.vx-uses { display: grid; gap: 10px; }
+.vx-uses li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel-2); font-size: 14.5px; font-weight: 500; }
+.vx-uses li span:first-child { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--yellow); color: var(--ink); }
+
+@media (min-width: 960px) {
+  .vx-card-page { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 40px; align-items: start; }
+  .vx-card-page-visual { position: sticky; top: 90px; min-height: 480px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-spyda-stage .vx-spyda-tilt,
+  .vx-spyda-stage .vx-spyda-sheen,
+  .vx-spyda-stage .vx-spyda-chip { animation: none !important; }
+}

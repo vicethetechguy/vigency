@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EyeOff, ImagePlus, KeyRound, Package, Pencil, Plus, RefreshCw, Send, Star, Trash2, Upload, X } from 'lucide-react';
 import { formatPrice } from '@/lib/bootcamp-format';
-import { CATEGORY_LABEL, MAX_SPYDA_CREDITS, PRODUCT_CATEGORIES, SPYDA_CREDIT_SUGGESTIONS, type Product, type ProductCategory } from '@/lib/product-types';
+import { CATEGORY_LABEL, MAX_SPYDA_CREDITS, MAX_SPYDA_USES, PRODUCT_CATEGORIES, SPYDA_CREDIT_KINDS, SPYDA_CREDIT_SUGGESTIONS, SPYDA_KIND_HINT, SPYDA_KIND_LABEL, SPYDA_USE_SUGGESTIONS, type Product, type ProductCategory, type SpydaCreditKind } from '@/lib/product-types';
 import { SpydaCard } from '@/components/vx/SpydaCard';
 import { productImageUrl } from '@/lib/product-media';
 import { ACCEPTED_IMAGE, resizeImage } from '@/lib/resize-image';
@@ -19,6 +19,8 @@ type Form = {
   delivery: 'download' | 'manual';
   deliveryUrl: string;
   creditAmount: string;
+  creditKind: SpydaCreditKind;
+  uses: string[];
   deliveryNote: string;
   featured: boolean;
   published: boolean;
@@ -36,6 +38,8 @@ const empty = (category: ProductCategory = 'spyda'): Form => ({
   delivery: category === 'prompts' ? 'download' : 'manual',
   deliveryUrl: '',
   creditAmount: '1000',
+  creditKind: 'ai',
+  uses: [],
   deliveryNote: '',
   featured: false,
   // Spyda cards start hidden: generate codes first, then post to the shop.
@@ -101,6 +105,8 @@ export function ShopAdmin({ password }: { password: string }) {
         delivery: p.delivery === 'download' ? 'download' : 'manual',
         deliveryUrl: p.deliveryUrl ?? '',
         creditAmount: String(p.creditAmount ?? 1000),
+        creditKind: p.creditKind ?? 'ai',
+        uses: p.uses ?? [],
         deliveryNote: p.deliveryNote ?? '',
         featured: p.featured,
         published: p.published,
@@ -232,6 +238,19 @@ export function ShopAdmin({ password }: { password: string }) {
                       ))}
                     </div>
                     <p className="adm-hint">Each code you generate loads exactly this many credits in Spyda. To sell a different amount, create another card.</p>
+                    <fieldset className="adm-field" style={{ marginTop: 6 }}>
+                      <legend className="adm-label">What kind of credits</legend>
+                      <div className="adm-seg">
+                        {SPYDA_CREDIT_KINDS.map((k) => (
+                          <label key={k} className={form.creditKind === k ? 'is-active' : undefined}>
+                            <input type="radio" name="creditKind" className="sr-only" checked={form.creditKind === k} onChange={() => set('creditKind', k)} />
+                            {SPYDA_KIND_LABEL[k]}
+                          </label>
+                        ))}
+                      </div>
+                      <p className="adm-hint">{SPYDA_KIND_HINT[form.creditKind]}</p>
+                    </fieldset>
+                    <UsesPicker kind={form.creditKind} value={form.uses} onChange={(v) => set('uses', v)} />
                     <ol className="adm-steps" aria-label="Steps to sell a Spyda card">
                       <li className={editing.id ? 'is-done' : 'is-current'}>Create the card</li>
                       <li className={!editing.id ? '' : (codeCount ?? 0) > 0 ? 'is-done' : 'is-current'}>Generate its Spyda codes</li>
@@ -282,7 +301,7 @@ export function ShopAdmin({ password }: { password: string }) {
               {form.category === 'spyda' ? (
                 <div className="adm-field">
                   <span className="adm-label">How it looks in the shop</span>
-                  <SpydaCard credits={Math.max(0, Math.round(Number(form.creditAmount) || 0))} />
+                  <SpydaCard credits={Math.max(0, Math.round(Number(form.creditAmount) || 0))} kind={form.creditKind} />
                 </div>
               ) : (
               <div className="adm-field">
@@ -364,7 +383,7 @@ export function ShopAdmin({ password }: { password: string }) {
                     </div>
                     <p>
                       {formatPrice(p.price)} ·{' '}
-                      {p.delivery === 'spyda_code' ? `Spyda card · ${p.creditAmount?.toLocaleString()} credits` : p.delivery === 'download' ? 'Download link, instant' : 'You deliver it'}
+                      {p.delivery === 'spyda_code' ? `Spyda card · ${p.creditAmount?.toLocaleString()} ${p.creditKind === 'download' ? 'download credits' : 'AI credits'}` : p.delivery === 'download' ? 'Download link, instant' : 'You deliver it'}
                     </p>
                   </div>
                 </div>
@@ -458,5 +477,35 @@ function SpydaCodes({ productId, password, onCount }: { productId: string; passw
         </ul>
       )}
     </div>
+  );
+}
+
+/** "What can these credits do": tap quick picks or add your own. */
+function UsesPicker({ kind, value, onChange }: { kind: SpydaCreditKind; value: string[]; onChange: (v: string[]) => void }) {
+  const [custom, setCustom] = useState('');
+  const toggle = (u: string) => onChange(value.includes(u) ? value.filter((x) => x !== u) : value.length >= MAX_SPYDA_USES ? value : [...value, u]);
+  const add = () => {
+    const u = custom.trim().slice(0, 60);
+    if (u && !value.includes(u) && value.length < MAX_SPYDA_USES) onChange([...value, u]);
+    setCustom('');
+  };
+  const options = [...new Set([...SPYDA_USE_SUGGESTIONS[kind], ...value])];
+  return (
+    <fieldset className="adm-field" style={{ marginTop: 6 }}>
+      <legend className="adm-label">What buyers can do with these credits on Spyda</legend>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        {options.map((u) => (
+          <button key={u} type="button" aria-pressed={value.includes(u)} className={`btn btn-sm-adm ${value.includes(u) ? 'btn-ink' : 'btn-outline'}`} onClick={() => toggle(u)}>
+            {value.includes(u) ? '✓ ' : '+ '}{u}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <label htmlFor="use-custom" className="sr-only">Add your own</label>
+        <input id="use-custom" className="adm-input" value={custom} onChange={(e) => setCustom(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Add your own, e.g. AI video ads" maxLength={60} />
+        <button type="button" className="btn btn-outline btn-sm-adm" onClick={add}>Add</button>
+      </div>
+      <p className="adm-hint">Shown on the card's page in the shop. Pick up to {MAX_SPYDA_USES}.</p>
+    </fieldset>
   );
 }

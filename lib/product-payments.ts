@@ -61,7 +61,7 @@ export async function fulfilOrder(order: Order): Promise<Order> {
       const product = await getProduct(order.productId);
       if (product?.creditAmount) {
         try {
-          order.code = (await generateSpydaCoupon(product.creditAmount)).code;
+          order.code = (await generateSpydaCoupon(product.creditAmount, product.creditKind ?? 'ai')).code;
         } catch (error) {
           console.error('Spyda code generation failed for order', order.reference, error);
         }
@@ -143,6 +143,7 @@ export async function confirmProductPayment(
     status: 'processing',
     downloadUrl: product.delivery === 'download' ? product.deliveryUrl : undefined,
     creditAmount: product.creditAmount,
+    creditKind: product.creditKind,
   };
   const created = await createOrder(order);
   const current = created ? order : (await getOrder(reference)) ?? order;

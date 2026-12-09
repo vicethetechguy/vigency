@@ -8,6 +8,7 @@ import { getSkill, SKILLS, type SkillSlug } from '@/lib/skills';
 import { KIND_LABEL, workImageUrl } from '@/lib/work-media';
 import { ACCEPTED_IMAGE, resizeImage } from '@/lib/resize-image';
 import { SKILL_ICONS } from '@/components/skillIcons';
+import { Select } from '@/components/Select';
 
 type FormState = {
   skill: SkillSlug;
@@ -292,9 +293,7 @@ export function WorksAdmin({ password }: { password: string }) {
 
                 <div className="adm-field">
                   <label htmlFor="w-category" className="adm-label">Category</label>
-                  <select id="w-category" className="adm-input" value={form.category} onChange={(e) => set('category', e.target.value)}>
-                    {skill.items.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
+                  <Select id="w-category" value={form.category} onChange={(v) => set('category', v)} options={skill.items.map((c) => ({ value: c, label: c }))} />
                 </div>
 
                 <fieldset className="adm-field">
@@ -340,10 +339,12 @@ export function WorksAdmin({ password }: { password: string }) {
 
                 <div className="adm-field">
                   <label htmlFor="w-course" className="adm-label">Course it sells</label>
-                  <select id="w-course" className="adm-input" value={form.courseId} onChange={(e) => set('courseId', e.target.value)}>
-                    <option value="">Automatic: an open {skill.title.toLowerCase()} course</option>
-                    {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-                  </select>
+                  <Select
+                    id="w-course"
+                    value={form.courseId}
+                    onChange={(v) => set('courseId', v)}
+                    options={[{ value: '', label: `Automatic: an open ${skill.title.toLowerCase()} course` }, ...courses.map((c) => ({ value: c.id, label: c.title }))]}
+                  />
                   <p className="adm-hint">The &ldquo;Get course&rdquo; button on this project.</p>
                 </div>
 

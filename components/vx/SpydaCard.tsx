@@ -1,13 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion, useSpring } from "framer-motion";
+import { SPYDA_KIND_LABEL, type SpydaCreditKind } from "@/lib/product-types";
 import { Check, Copy, Eye } from "lucide-react";
 
 /** Premium Spyda credit card face. `children` replaces the bottom row (used for the scratch area). */
-export function SpydaCard({ credits, label = "Spyda Card", children }: { credits: number; label?: string; children?: ReactNode }) {
+export function SpydaCard({
+  credits,
+  kind = "ai",
+  label = "Spyda Card",
+  children,
+}: {
+  credits: number;
+  kind?: SpydaCreditKind;
+  label?: string;
+  children?: ReactNode;
+}) {
   return (
-    <div className="vx-spyda-card" role="img" aria-label={`${label}: ${credits.toLocaleString()} Spyda credits`}>
+    <div className={`vx-spyda-card is-${kind}`} role="img" aria-label={`${label}: ${credits.toLocaleString()} Spyda ${kind === "ai" ? "AI credits" : "download credits"}`}>
       <span className="vx-spyda-sheen" aria-hidden="true" />
+      <span className="vx-spyda-glare" aria-hidden="true" />
       <div className="vx-spyda-top" aria-hidden="true">
         <span className="vx-spyda-brand">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M8 10.5h8v3.2L12 16l-4-2.3z" fill="currentColor" /></svg>
@@ -19,7 +32,61 @@ export function SpydaCard({ credits, label = "Spyda Card", children }: { credits
         <strong>{credits.toLocaleString()}</strong>
         <span>credits</span>
       </div>
-      <div className="vx-spyda-bottom">{children ?? <span aria-hidden="true">Redeem in Spyda · Vigency</span>}</div>
+      <div className="vx-spyda-bottom">
+        {children ?? (
+          <span className="vx-spyda-foot" aria-hidden="true">
+            <span className="vx-spyda-kind">{kind === "ai" ? "✦ " : "⇣ "}{SPYDA_KIND_LABEL[kind]}</span>
+            <span>Redeem in Spyda</span>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The card with premium motion: it floats, a holographic shine sweeps across
+ * every few seconds, and it tilts in 3D with a glare that follows the pointer.
+ * Still for anyone who prefers reduced motion.
+ */
+export function AnimatedSpydaCard(props: Parameters<typeof SpydaCard>[0] & { delay?: number }) {
+  const { delay = 0, ...card } = props;
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const rx = useSpring(0, { stiffness: 160, damping: 18 });
+  const ry = useSpring(0, { stiffness: 160, damping: 18 });
+
+  const onMove = (e: React.PointerEvent) => {
+    if (reduce || e.pointerType === "touch") return;
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    ry.set((px - 0.5) * 16);
+    rx.set((0.5 - py) * 12);
+    el.style.setProperty("--gx", `${px * 100}%`);
+    el.style.setProperty("--gy", `${py * 100}%`);
+  };
+  const onLeave = () => {
+    rx.set(0);
+    ry.set(0);
+  };
+
+  return (
+    <div className={`vx-spyda-stage${reduce ? "" : " is-animated"}`} style={{ ["--float-delay" as string]: `${delay}s` }}>
+      <motion.div
+        ref={ref}
+        className="vx-spyda-tilt"
+        style={reduce ? undefined : { rotateX: rx, rotateY: ry }}
+        onPointerMove={onMove}
+        onPointerLeave={onLeave}
+        initial={reduce ? false : { opacity: 0, y: 24, rotateX: 18, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay }}
+      >
+        <SpydaCard {...card} />
+      </motion.div>
     </div>
   );
 }
@@ -28,7 +95,7 @@ export function SpydaCard({ credits, label = "Spyda Card", children }: { credits
  * Scratch-to-reveal Spyda code. Scratch with a finger or mouse; past about half
  * scratched (or with the Reveal button) the code shows fully and can be copied.
  */
-export function ScratchCode({ code, credits, storageKey }: { code: string; credits: number; storageKey: string }) {
+export function ScratchCode({ code, credits, kind = "ai", storageKey }: { code: string; credits: number; kind?: SpydaCreditKind; storageKey: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const drawing = useRef(false);
@@ -135,7 +202,7 @@ export function ScratchCode({ code, credits, storageKey }: { code: string; credi
 
   return (
     <div className="vx-scratch">
-      <SpydaCard credits={credits}>
+      <SpydaCard credits={credits} kind={kind}>
         <div ref={wrapRef} className="vx-scratch-area">
           <code className={revealed ? "is-revealed" : undefined} aria-hidden={!revealed}>{code}</code>
           {!revealed && (

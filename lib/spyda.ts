@@ -48,14 +48,17 @@ function readCoupon(data: unknown, creditAmount: number): SpydaCoupon | null {
 }
 
 /** Asks Spyda to create a real credit code (Spyda's own generate_coupon function). */
-export async function generateSpydaCoupon(creditAmount: number): Promise<SpydaCoupon> {
+export async function generateSpydaCoupon(creditAmount: number, creditKind?: string): Promise<SpydaCoupon> {
   const { url, key } = spydaSettings();
   let response: Response;
   try {
     response = await fetch(`${url}/rest/v1/rpc/generate_coupon`, {
       method: 'POST',
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_credit_amount: creditAmount }),
+      // Spyda's generate_coupon takes p_credit_amount. Set SPYDA_COUPON_HAS_TYPE=true once it also accepts p_credit_type.
+      body: JSON.stringify(
+        process.env.SPYDA_COUPON_HAS_TYPE === 'true' && creditKind ? { p_credit_amount: creditAmount, p_credit_type: creditKind } : { p_credit_amount: creditAmount }
+      ),
       cache: 'no-store',
     });
   } catch (error) {

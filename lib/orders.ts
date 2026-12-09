@@ -28,6 +28,7 @@ export type Order = {
   code?: string;
   /** Credits on a Spyda card. */
   creditAmount?: number;
+  creditKind?: 'ai' | 'download';
   /** Private download link, copied from the product when paid. */
   downloadUrl?: string;
   /** Message from the admin to the buyer, e.g. access details. */

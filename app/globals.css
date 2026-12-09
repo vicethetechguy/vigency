@@ -348,3 +348,88 @@ button:not(:disabled):active,
 .zc-progress span { background: linear-gradient(90deg, #f9c80e, #ff6a2a, #e91eae); }
 .zc-btn:focus-visible { outline: 2px solid #e91eae; outline-offset: 4px; }
 
+
+/* ==========================================================================
+   Vigency animated dropdown (components/Select.tsx), used instead of the
+   device's native <select>. Light theme for admin, dark theme for the site.
+   ========================================================================== */
+.vg-select { position: relative; width: 100%; }
+.vg-select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px 0 16px;
+  border: 1px solid rgba(11, 11, 12, 0.1);
+  border-radius: 14px;
+  background: #f4f4f1;
+  color: #0b0b0c;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+}
+.vg-select-button:hover:not(:disabled) { border-color: rgba(11, 11, 12, 0.3); }
+.vg-select-button:focus-visible,
+.vg-select.is-open .vg-select-button { outline: none; border-color: #0b0b0c; background: #fff; box-shadow: 0 0 0 4px rgba(233, 30, 174, 0.16); }
+.vg-select-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.vg-select-value, .vg-select-placeholder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vg-select-placeholder { color: #8d8d94; }
+.vg-select-chevron { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: rgba(11, 11, 12, 0.06); }
+.vg-select.is-open .vg-select-chevron { background: #e91eae; color: #0b0b0c; }
+
+.vg-select-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 80;
+  max-height: 280px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(11, 11, 12, 0.08);
+  box-shadow: 0 24px 48px -16px rgba(11, 11, 12, 0.35), 0 2px 6px rgba(11, 11, 12, 0.08);
+  scrollbar-width: thin;
+}
+.vg-select-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: #0b0b0c;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.vg-select-highlight { position: absolute; inset: 0; z-index: 0; border-radius: 12px; background: rgba(233, 30, 174, 0.1); }
+.vg-select-text, .vg-select-check { position: relative; z-index: 1; }
+.vg-select-text { display: grid; gap: 2px; min-width: 0; }
+.vg-select-text small { font-size: 12px; font-weight: 400; color: #6b6b72; }
+.vg-select-option.is-selected { font-weight: 700; }
+.vg-select-check { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; }
+.vg-select-option.is-selected .vg-select-check { background: #e91eae; color: #0b0b0c; }
+
+/* Dark (public site) */
+.vg-select.is-dark .vg-select-button { background: #19191c; border-color: rgba(255, 255, 255, 0.09); color: #f6f6f3; }
+.vg-select.is-dark .vg-select-button:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.25); }
+.vg-select.is-dark .vg-select-button:focus-visible,
+.vg-select.is-dark.is-open .vg-select-button { background: #19191c; border-color: #f9c80e; box-shadow: 0 0 0 4px rgba(249, 200, 14, 0.15); }
+.vg-select.is-dark .vg-select-chevron { background: rgba(255, 255, 255, 0.08); }
+.vg-select.is-dark.is-open .vg-select-chevron { background: #f9c80e; color: #0e0e10; }
+.vg-select.is-dark .vg-select-panel { background: #232327; border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.8); }
+.vg-select.is-dark .vg-select-option { color: #f6f6f3; }
+.vg-select.is-dark .vg-select-highlight { background: rgba(249, 200, 14, 0.12); }
+.vg-select.is-dark .vg-select-text small { color: #a1a1a9; }
+.vg-select.is-dark .vg-select-option.is-selected .vg-select-check { background: #f9c80e; color: #0e0e10; }

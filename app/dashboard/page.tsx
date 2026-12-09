@@ -57,6 +57,7 @@ export default async function Page({ searchParams }: Props) {
     // Only the buyer ever receives these.
     code: o.code ?? null,
     credits: o.creditAmount ?? (Number(o.productTitle.replace(/[^0-9]/g, '')) || 0),
+    creditKind: o.creditKind ?? 'ai',
     downloadUrl: o.downloadUrl ?? null,
     note: o.note ?? null,
   }));

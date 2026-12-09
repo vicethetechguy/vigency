@@ -519,3 +519,7 @@ select.adm-input { appearance: none; background-image: linear-gradient(45deg, tr
 .adm-steps li.is-current::before { background: var(--pink); }
 .adm-steps li.is-done { color: var(--ink); }
 .adm-steps li.is-done::before { content: "✓"; background: var(--ink); color: #fff; }
+
+/* Let dropdown panels spill out of forms instead of being clipped. */
+.panel.adm-form { overflow: visible; }
+.panel.adm-form > .panel-head { border-radius: var(--r-lg) var(--r-lg) 0 0; }

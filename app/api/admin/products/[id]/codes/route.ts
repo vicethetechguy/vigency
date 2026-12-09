@@ -35,7 +35,7 @@ export async function POST(request: Request, { params }: Ctx) {
     if (!product || product.category !== 'spyda' || !product.creditAmount) {
       return NextResponse.json({ error: 'Save the Spyda card with its credit amount first.' }, { status: 400 });
     }
-    const result = await generateStock(id, product.creditAmount, count);
+    const result = await generateStock(id, product.creditAmount, count, product.creditKind ?? 'ai');
     revalidatePath('/shop');
     if (!result.codes.length) {
       return NextResponse.json(

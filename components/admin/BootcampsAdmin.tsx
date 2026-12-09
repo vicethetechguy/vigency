@@ -7,6 +7,7 @@ import type { Bootcamp, BootcampStatus } from '@/lib/bootcamps';
 import { formatPrice, formatStartDate, hasStarted, imageUrl, STATUS_LABEL } from '@/lib/bootcamp-format';
 import { ACCEPTED_IMAGE, resizeImage } from '@/lib/resize-image';
 import { SKILLS, type SkillSlug } from '@/lib/skills';
+import { Select } from '@/components/Select';
 
 type FormState = {
   title: string;
@@ -258,10 +259,12 @@ export function BootcampsAdmin({ password }: { password: string }) {
                 </div>
                 <div className="adm-field">
                   <label htmlFor="bc-skill" className="adm-label">Skill</label>
-                  <select id="bc-skill" className="adm-input" value={form.skill} onChange={(e) => set('skill', e.target.value as SkillSlug | '')}>
-                    <option value="">Not linked to a skill</option>
-                    {SKILLS.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}
-                  </select>
+                  <Select
+                    id="bc-skill"
+                    value={form.skill}
+                    onChange={(v) => set('skill', v as SkillSlug | '')}
+                    options={[{ value: '', label: 'Not linked to a skill' }, ...SKILLS.map((s) => ({ value: s.slug, label: s.title, hint: s.items.join(' · ') }))]}
+                  />
                   <p className="adm-hint">Projects in this skill show this course on their &ldquo;Get course&rdquo; button.</p>
                 </div>
                 <div className="adm-field">
@@ -276,11 +279,7 @@ export function BootcampsAdmin({ password }: { password: string }) {
                 </div>
                 <div className="adm-field adm-full">
                   <label htmlFor="bc-status" className="adm-label">Status</label>
-                  <select id="bc-status" className="adm-input" value={form.status} onChange={(e) => set('status', e.target.value as BootcampStatus)}>
-                    {STATUS_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
-                    ))}
-                  </select>
+                  <Select id="bc-status" value={form.status} onChange={(v) => set('status', v as BootcampStatus)} options={STATUS_OPTIONS} />
                 </div>
               </div>
 

@@ -13,7 +13,7 @@ import { stockCounts } from './spyda-stock';
 
 import type { Product, PublicProduct } from './product-types';
 export * from './product-types';
-import { MAX_SPYDA_CREDITS, PRODUCT_CATEGORIES, type Delivery, type ProductCategory } from './product-types';
+import { MAX_SPYDA_CREDITS, MAX_SPYDA_USES, PRODUCT_CATEGORIES, SPYDA_CREDIT_KINDS, type Delivery, type ProductCategory, type SpydaCreditKind } from './product-types';
 
 export const toPublicProduct = ({ deliveryUrl: _d, ...p }: Product): PublicProduct => p;
 
@@ -53,6 +53,11 @@ export function parseProductInput(body: any): { error: string } | { input: Produ
     return { error: 'Enter how many Spyda credits each code gives (1 to 1,000,000).' };
   }
 
+  const creditKind: SpydaCreditKind = (SPYDA_CREDIT_KINDS as readonly string[]).includes(body?.creditKind) ? body.creditKind : 'ai';
+  const uses = Array.isArray(body?.uses)
+    ? [...new Set((body.uses as unknown[]).map((u) => clean(u, 60)).filter(Boolean))].slice(0, MAX_SPYDA_USES)
+    : [];
+
   let image: string | null | undefined = undefined;
   if (body?.image === null) image = null;
   else if (typeof body?.image === 'string' && body.image) {
@@ -72,6 +77,8 @@ export function parseProductInput(body: any): { error: string } | { input: Produ
       delivery,
       deliveryUrl: delivery === 'download' ? deliveryUrl : undefined,
       creditAmount: delivery === 'spyda_code' ? creditAmount : undefined,
+      creditKind: delivery === 'spyda_code' ? creditKind : undefined,
+      uses: delivery === 'spyda_code' && uses.length ? uses : undefined,
       deliveryNote: clean(body?.deliveryNote, 160) || undefined,
       featured: Boolean(body?.featured),
       published: body?.published !== false,
