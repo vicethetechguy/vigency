@@ -13,6 +13,10 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const STRIPES = ["#b05cff", "#f9c80e", "#f4f4f1", "#e91eae"];
 const EASE = [0.76, 0, 0.24, 1] as const;
+const COVER_S = 0.3; // each stripe sweeping in
+const STAGGER_S = 0.04; // gap between stripes
+const REVEAL_S = 0.34; // stripes sliding away
+const PUSH_AFTER_MS = 120; // begin navigation this soon after the click
 
 type Phase = "idle" | "cover" | "hold" | "reveal";
 const NavContext = createContext<(href: string) => void>(() => {});
@@ -39,6 +43,9 @@ export function StripeTransitionProvider({ children }: { children: ReactNode }) 
       fromPath.current = pathname;
       router.prefetch(href);
       setPhase("cover");
+      // Start loading the next page while the stripes are still sweeping in,
+      // so the wait overlaps the animation instead of coming after it.
+      setTimeout(() => router.push(href), PUSH_AFTER_MS);
     },
     [reduce, phase, router, pathname]
   );
@@ -51,14 +58,14 @@ export function StripeTransitionProvider({ children }: { children: ReactNode }) 
   // Safety net: never leave the screen covered (same-page links, slow networks).
   useEffect(() => {
     if (phase !== "hold") return;
-    const t = setTimeout(() => setPhase("reveal"), 1800);
+    const t = setTimeout(() => setPhase("reveal"), 1500);
     return () => clearTimeout(t);
   }, [phase]);
 
   const onCovered = () => {
-    if (phase !== "cover" || !target.current) return;
+    if (phase !== "cover") return;
+    // If the new page already arrived while covering, the effect above reveals at once.
     setPhase("hold");
-    router.push(target.current);
   };
 
   const last = STRIPES.length - 1;
@@ -75,8 +82,8 @@ export function StripeTransitionProvider({ children }: { children: ReactNode }) 
               initial={{ x: "-170vw" }}
               animate={
                 phase === "cover" || phase === "hold"
-                  ? { x: "0vw", transition: { duration: 0.55, ease: EASE, delay: i * 0.08 } }
-                  : { x: "170vw", transition: { duration: 0.6, ease: EASE, delay: i === last ? 0.05 : 0 } }
+                  ? { x: "0vw", transition: { duration: COVER_S, ease: EASE, delay: i * STAGGER_S } }
+                  : { x: "170vw", transition: { duration: REVEAL_S, ease: EASE, delay: i === last ? 0.03 : 0 } }
               }
               onAnimationComplete={() => {
                 if (i !== last) return;
@@ -99,6 +106,14 @@ export function StripeLink({
   ...rest
 }: { href: string; className?: string; children: ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
   const go = useStripeNav();
+  const router = useRouter();
+  const warmed = useRef(false);
+  // Fetch the page the moment a finger or mouse reaches the link, before the click lands.
+  const warm = () => {
+    if (warmed.current || !href.startsWith("/")) return;
+    warmed.current = true;
+    router.prefetch(href);
+  };
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     rest.onClick?.(e);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -106,7 +121,15 @@ export function StripeLink({
     go(href);
   };
   return (
-    <a href={href} className={className} {...rest} onClick={onClick}>
+    <a
+      href={href}
+      className={className}
+      {...rest}
+      onPointerEnter={(e) => { warm(); rest.onPointerEnter?.(e); }}
+      onPointerDown={(e) => { warm(); rest.onPointerDown?.(e); }}
+      onFocus={(e) => { warm(); rest.onFocus?.(e); }}
+      onClick={onClick}
+    >
       {children}
     </a>
   );
