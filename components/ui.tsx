@@ -12,11 +12,12 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+/** tone "dark" = black lettering for light backgrounds. */
+export function Logo({ className = "", tone = "light" }: { className?: string; tone?: "light" | "dark" }) {
   return (
     <div className={`relative h-10 w-[150px] overflow-hidden ${className}`}>
       <Image
-        src="/assets/vigency-logo.png"
+        src={tone === "dark" ? "/assets/vigency-logo-dark.png" : "/assets/vigency-logo.png"}
         alt="Vigency"
         fill
         priority

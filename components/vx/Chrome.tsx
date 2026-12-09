@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, LayoutDashboard, Menu, Search, Star, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Compass, GraduationCap, LayoutDashboard, Menu, Search, ShoppingBag, Star, UserRound, X } from "lucide-react";
 import { Logo } from "@/components/ui";
 import { StripeLink, useStripeNav } from "@/components/StripeTransition";
 import { avatarFor } from "@/lib/avatars";
@@ -159,9 +159,10 @@ function MenuOverlay({ onClose, signedIn }: { onClose: () => void; signedIn: boo
 
 /* ---------------------------------------------------------------- header + footer */
 
-export function Header() {
+type Me = ReturnType<typeof useMe>;
+
+export function Header({ me }: { me: Me }) {
   const [open, setOpen] = useState(false);
-  const me = useMe();
   const pathname = usePathname();
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
 
@@ -170,7 +171,7 @@ export function Header() {
       <header className="vx-header">
         <div className="vx-wrap vx-header-bar">
           <StripeLink href="/" className="vx-logo" aria-label="Vigency home">
-            <Logo />
+            <Logo tone="dark" />
           </StripeLink>
           <nav className="vx-header-nav" aria-label="Main">
             {MENU_LINKS.map((l) => (
@@ -203,7 +204,7 @@ export function Footer() {
     <footer className="vx-wrap vx-footer">
       <div className="vx-footer-card">
         <div className="vx-footer-brand">
-          <StripeLink href="/" className="vx-logo" aria-label="Vigency home"><Logo /></StripeLink>
+          <StripeLink href="/" className="vx-logo" aria-label="Vigency home"><Logo tone="dark" /></StripeLink>
           <h2 className="vx-footer-big">Pro work in <span className="vx-yellow">under 2 days.</span></h2>
           <p className="vx-footer-sub">
             AI skills that let you finish, in under two days, the tasks top professionals take one to three months to do.
@@ -251,12 +252,49 @@ export function Footer() {
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+const APP_NAV = [
+  { href: "/explore", label: "Explore", icon: Compass },
+  { href: "/courses", label: "Courses", icon: GraduationCap },
+  { href: "/shop", label: "Shop", icon: ShoppingBag },
+  { href: "/dashboard", label: "Me", icon: UserRound },
+] as const;
+
+/** Signed-in app bar: a floating black pill; the current page grows a yellow label. */
+function BottomNav() {
+  const pathname = usePathname();
+  const reduce = useReducedMotion();
   return (
-    <div className="vx">
-      <Header />
+    <motion.nav
+      className="vx-appbar"
+      aria-label="App"
+      initial={reduce ? false : { y: 90, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 300, damping: 30, delay: 0.2 }}
+    >
+      {APP_NAV.map(({ href, label, icon: Icon }) => {
+        const active = pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <StripeLink key={href} href={href} className={`vx-appbar-item${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined} aria-label={label}>
+            {active && <motion.span layoutId="vx-appbar-pill" className="vx-appbar-pill" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+            <Icon size={20} aria-hidden="true" />
+            {active && <span className="vx-appbar-label">{label}</span>}
+          </StripeLink>
+        );
+      })}
+    </motion.nav>
+  );
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const me = useMe();
+  const signedIn = Boolean(me);
+  return (
+    <div className={`vx${signedIn ? " is-app" : ""}`}>
+      <Header me={me} />
       <main id="main">{children}</main>
-      <Footer />
+      {/* Signed in: the app bar replaces the footer. Hidden until we know, so neither flashes. */}
+      {me === null && <Footer />}
+      {signedIn && <BottomNav />}
     </div>
   );
 }
