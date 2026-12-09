@@ -115,10 +115,10 @@ function MenuOverlay({ onClose, signedIn }: { onClose: () => void; signedIn: boo
     >
       <div className="vx-menu-top">
         <StripeLink href="/" className="vx-menu-logo" aria-label="Vigency home" onClick={onClose}>
-          <Logo />
+          <Logo tone="dark" />
         </StripeLink>
         <button ref={closeRef} type="button" className="vx-menu-close-x" onClick={onClose} aria-label="Close menu">
-          <X size={22} />
+          <X size={34} strokeWidth={2.2} />
         </button>
       </div>
 

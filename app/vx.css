@@ -235,11 +235,12 @@
   overflow-y: auto;
 }
 .vx-menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 72px; padding: 0 var(--gutter); }
-.vx-menu-logo { display: inline-flex; align-items: center; height: 42px; padding: 0 8px; border-radius: 999px; background: var(--ink); }
-.vx-menu-logo .relative { height: 32px; width: 118px; }
+.vx-menu-logo { display: inline-flex; align-items: center; height: 40px; padding: 0 6px; border-radius: 999px; }
+.vx-menu-logo .relative { height: 34px; width: 124px; }
 .vx-menu-close-x {
-  display: grid; place-items: center; width: 46px; height: 46px; border: 1.5px solid var(--ink);
-  border-radius: 14px; background: transparent; color: var(--ink); cursor: pointer;
+  display: grid; place-items: center; width: 52px; height: 52px; margin-right: -6px; padding: 0; border: 0;
+  border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer;
+  transition: transform 0.25s var(--ease);
 }
 .vx-menu-search { position: relative; margin: 6px var(--gutter) 10px; }
 .vx-menu-search svg { position: absolute; left: 16px; top: 50%; translate: 0 -50%; opacity: 0.7; pointer-events: none; }
@@ -1437,3 +1438,6 @@
 @media (prefers-reduced-motion: reduce) {
   .vx-tag.is-ink .vx-tag-dot { animation: none; }
 }
+
+.vx-menu-close-x:hover { transform: rotate(90deg); }
+.vx-menu-close-x:focus-visible { outline-color: var(--ink); }
