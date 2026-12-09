@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Compass, GraduationCap, LayoutDashboard, Menu, Search, ShoppingBag, Star, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Compass, GraduationCap, LayoutDashboard, LogOut, Search, ShoppingBag, Star, UserRound, X } from "lucide-react";
+import { getSupabase, supabaseConfigured } from "@/lib/supabase-client";
 import { Logo } from "@/components/ui";
 import { StripeLink, useStripeNav } from "@/components/StripeTransition";
 import { avatarFor } from "@/lib/avatars";
@@ -163,6 +164,15 @@ type Me = ReturnType<typeof useMe>;
 
 export function Header({ me }: { me: Me }) {
   const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const go = useStripeNav();
+  const signOut = async () => {
+    setLeaving(true);
+    await fetch("/api/auth/signout", { method: "POST" }).catch(() => null);
+    if (supabaseConfigured()) await getSupabase().auth.signOut().catch(() => null);
+    go("/");
+    setTimeout(() => window.location.reload(), 700); // refresh who-is-signed-in everywhere
+  };
   const pathname = usePathname();
   const current = (href: string) => (pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined);
 
@@ -180,16 +190,22 @@ export function Header({ me }: { me: Me }) {
           </nav>
           <div className="vx-header-actions">
             {me ? (
-              <StripeLink href="/dashboard" className="vx-btn vx-btn-dark vx-btn-sm">
-                <LayoutDashboard size={16} aria-hidden="true" /> Dashboard
-              </StripeLink>
+              // Signed in: the app bar handles navigation, so only Log out lives up here.
+              <button type="button" className="vx-logout-btn" onClick={signOut} disabled={leaving} aria-label="Log out">
+                <LogOut size={18} aria-hidden="true" />
+                <span>Log out</span>
+              </button>
+            ) : me === null ? (
+              <>
+                <StripeLink href="/signin" className="vx-btn vx-btn-dark vx-btn-sm">Sign in</StripeLink>
+                <StripeLink href="/courses" className="vx-btn vx-btn-yellow vx-btn-sm">Get a course</StripeLink>
+                <button type="button" className="vx-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu">
+                  <span className="vx-menu-lines" aria-hidden="true"><i /><i /></span>
+                </button>
+              </>
             ) : (
-              <StripeLink href="/signin" className="vx-btn vx-btn-dark vx-btn-sm">Sign in</StripeLink>
+              <span className="vx-header-hold" aria-hidden="true" />
             )}
-            <StripeLink href="/courses" className="vx-btn vx-btn-yellow vx-btn-sm">Get a course</StripeLink>
-            <button type="button" className="vx-menu-btn" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} aria-controls="site-menu">
-              <Menu size={22} />
-            </button>
           </div>
         </div>
       </header>

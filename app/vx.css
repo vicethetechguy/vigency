@@ -184,12 +184,43 @@
   place-items: center;
   width: 46px;
   height: 46px;
+  padding: 0;
   border: 0;
-  border-radius: 14px;
-  background: var(--yellow);
+  border-radius: 12px;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
 }
+.vx-menu-btn:hover { background: rgba(14, 14, 16, 0.05); }
+/* Two lines: the top one longer; the short one stretches on hover. */
+.vx-menu-lines { display: grid; justify-items: end; gap: 6px; width: 26px; }
+.vx-menu-lines i { display: block; height: 2.5px; border-radius: 2px; background: currentColor; transition: width 0.3s var(--ease); }
+.vx-menu-lines i:first-child { width: 26px; }
+.vx-menu-lines i:last-child { width: 15px; }
+.vx-menu-btn:hover .vx-menu-lines i:last-child, .vx-menu-btn:focus-visible .vx-menu-lines i:last-child { width: 26px; }
+.vx-header-hold { width: 46px; height: 46px; }
+.vx-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s var(--ease);
+}
+.vx-logout-btn:hover:not(:disabled) { background: #26262b; }
+.vx-logout-btn:active:not(:disabled) { transform: scale(0.96); }
+.vx-logout-btn:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 479px) { .vx-logout-btn { padding: 0; } .vx-logout-btn span { display: none; } }
 .vx-account-btn { position: relative; }
 
 /* ---------- Full-screen yellow menu ---------- */

@@ -2,14 +2,13 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Copy, GraduationCap, LogOut, ShoppingBag, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Copy, GraduationCap, ShoppingBag, Sparkles } from "lucide-react";
 import { CATEGORY_LABEL, type Delivery, type ProductCategory } from "@/lib/product-types";
-import { StripeLink, useStripeNav } from "@/components/StripeTransition";
+import { StripeLink } from "@/components/StripeTransition";
 import { SKILL_ICONS } from "@/components/skillIcons";
 import { formatPrice, formatStartDate } from "@/lib/bootcamp-format";
 import { getSkill, type SkillSlug } from "@/lib/skills";
 import { Avatar, COMMUNITY_URL, external, Shell } from "./Chrome";
-import { getSupabase, supabaseConfigured } from "@/lib/supabase-client";
 import { ScratchCode } from "./SpydaCard";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -280,16 +279,9 @@ export function Dashboard({
   orders: DashboardOrder[];
   notice: { kind: "success" | "error"; text: string } | null;
 }) {
-  const go = useStripeNav();
   const now = useNow();
   const [filter, setFilter] = useState<Filter>("all");
   const first = user.name.split(" ")[0] || "there";
-
-  const signOut = async () => {
-    await fetch("/api/auth/signout", { method: "POST" }).catch(() => null);
-    if (supabaseConfigured()) await getSupabase().auth.signOut().catch(() => null);
-    go("/");
-  };
 
   const credits = orders.filter((o) => o.delivery === "spyda_code" && o.status === "delivered").reduce((n, o) => n + (o.credits || 0), 0);
   const next = useMemo(() => {
@@ -339,9 +331,6 @@ export function Dashboard({
             <p className="vx-app-greet">{greeting(now)}</p>
             <p className="vx-app-name">{user.name}</p>
           </div>
-          <button type="button" onClick={signOut} className="vx-round-btn" aria-label="Sign out" title="Sign out">
-            <LogOut size={18} aria-hidden="true" />
-          </button>
         </motion.header>
 
         <motion.h1 className="vx-app-title" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE, delay: 0.05 }}>
