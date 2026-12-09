@@ -44,5 +44,6 @@ export function friendlyAuthError(message: string): string {
   if (m.includes('user already registered')) return 'That email already has an account. Sign in instead.';
   if (m.includes('password should be')) return 'Use a password of at least 8 characters.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Too many attempts. Wait a few minutes and try again.';
+  if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) return 'We can’t reach the sign-in service right now. Please try again later.';
   return message;
 }
