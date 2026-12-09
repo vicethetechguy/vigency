@@ -6,6 +6,7 @@ import { CheckCircle2, RefreshCw, XCircle } from 'lucide-react';
 type Health = {
   database: { ok: true } | { ok: false; reason: string; detail: string };
   supabase: { ok: true } | { ok: false; detail: string };
+  spyda: { ok: true } | { ok: false; detail: string };
   paystack: boolean;
   siteUrl: string | null;
 };
@@ -51,6 +52,13 @@ export function SystemCheck({ password }: { password: string }) {
             : health.supabase.detail === 'missing_settings'
               ? 'Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, then redeploy.'
               : `Can’t reach your Supabase project (${health.supabase.detail}). If the project is paused, restore it in the Supabase dashboard; if it was deleted, create a new one and update both settings, then redeploy.`,
+        },
+        {
+          label: 'Spyda codes',
+          ok: health.spyda.ok,
+          help: health.spyda.ok
+            ? 'Connected to the Spyda project. Generating codes can work.'
+            : `${health.spyda.detail} Spyda cards can’t get codes until this is fixed.`,
         },
         {
           label: 'Payments (Paystack)',

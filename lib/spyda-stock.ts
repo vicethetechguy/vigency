@@ -1,5 +1,5 @@
 import { redisCommand, redisPipeline } from './redis';
-import { generateSpydaCoupon } from './spyda';
+import { generateSpydaCoupon, SpydaError } from './spyda';
 
 /**
  * Stock of pre-generated Spyda codes for each Spyda Card product.
@@ -15,20 +15,22 @@ const soldKey = (id: string) => `spyda:sold:${id}`;
 export const MAX_CODES_PER_BATCH = 20;
 
 /** Generates `count` codes with Spyda and adds them to the card's stock. Returns the new codes. */
-export async function generateStock(productId: string, credits: number, count: number): Promise<{ codes: string[]; failed: number }> {
+export async function generateStock(productId: string, credits: number, count: number): Promise<{ codes: string[]; failed: number; reason?: string }> {
   const n = Math.max(1, Math.min(MAX_CODES_PER_BATCH, Math.round(count)));
   const codes: string[] = [];
+  let reason: string | undefined;
   for (let i = 0; i < n; i++) {
     try {
       const coupon = await generateSpydaCoupon(credits);
       if (coupon?.code) codes.push(coupon.code);
     } catch (error) {
       console.error('Spyda code generation failed', error);
+      reason ??= error instanceof SpydaError ? error.message : 'Spyda could not create the code.';
       if (i === 0) break; // the first one failing usually means Spyda is not set up; stop early
     }
   }
   if (codes.length) await redisCommand(['RPUSH', stockKey(productId), ...codes]);
-  return { codes, failed: n - codes.length };
+  return { codes, failed: n - codes.length, reason };
 }
 
 /** Takes one code from stock for a buyer, or null if the stock is empty. */

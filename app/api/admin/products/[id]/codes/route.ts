@@ -39,7 +39,7 @@ export async function POST(request: Request, { params }: Ctx) {
     revalidatePath('/shop');
     if (!result.codes.length) {
       return NextResponse.json(
-        { error: 'Spyda didn’t create any codes. Check SPYDA_SUPABASE_URL and SPYDA_SUPABASE_SERVICE_ROLE_KEY are set, and that Spyda accepts this credit amount.' },
+        { error: `Spyda didn’t create any codes. ${result.reason ?? 'Check the Spyda settings in Admin → Settings → System check.'}` },
         { status: 502 }
       );
     }
