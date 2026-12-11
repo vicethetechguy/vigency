@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EyeOff, ImagePlus, KeyRound, Package, Pencil, Plus, RefreshCw, Send, Star, Trash2, Upload, X } from 'lucide-react';
 import { formatPrice } from '@/lib/bootcamp-format';
@@ -411,11 +411,16 @@ export function ShopAdmin({ password }: { password: string }) {
 }
 
 /** Generated codes for one Spyda card: generate more, see what's left and what sold. */
+const CODE_CHUNK = 25; // per request; matches MAX_CODES_PER_BATCH in lib/spyda-stock.ts
+const MAX_CODES_PER_RUN = 1000;
+
 function SpydaCodes({ productId, password, onCount }: { productId: string; password: string; onCount: (n: number) => void }) {
   const [stock, setStock] = useState<{ available: string[]; sold: string[] } | null>(null);
   const [count, setCount] = useState('5');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const stopRef = useRef(false);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/admin/products/${productId}/codes`, { headers: { 'x-admin-password': password }, cache: 'no-store' });
@@ -430,24 +435,50 @@ function SpydaCodes({ productId, password, onCount }: { productId: string; passw
     load();
   }, [load]);
 
+  // Any amount: requests go back to back in small chunks so none of them times out.
   const generate = async () => {
+    const total = Math.round(Number(count));
+    if (!(total >= 1 && total <= MAX_CODES_PER_RUN)) {
+      setMessage({ kind: 'error', text: `Enter between 1 and ${MAX_CODES_PER_RUN.toLocaleString()} codes.` });
+      return;
+    }
     setBusy(true);
     setMessage(null);
+    stopRef.current = false;
+    let made = 0;
+    let failed = 0;
+    setProgress({ done: 0, total });
     try {
-      const res = await fetch(`/api/admin/products/${productId}/codes`, {
-        method: 'POST',
-        headers: { 'x-admin-password': password, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ count: Number(count) }),
+      while (made < total && !stopRef.current) {
+        const res = await fetch(`/api/admin/products/${productId}/codes`, {
+          method: 'POST',
+          headers: { 'x-admin-password': password, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ count: Math.min(CODE_CHUNK, total - made) }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not generate codes.');
+        made += data.codes.length;
+        failed += data.failed || 0;
+        setStock({ available: data.available, sold: data.sold });
+        onCount(data.available.length);
+        setProgress({ done: made, total });
+        // Spyda is refusing some: stop rather than loop forever.
+        if (data.codes.length === 0) break;
+        if (failed > total) break;
+      }
+      setMessage({
+        kind: made >= total ? 'ok' : 'error',
+        text:
+          made >= total
+            ? `${made.toLocaleString()} new code${made === 1 ? '' : 's'} generated.`
+            : `${made.toLocaleString()} of ${total.toLocaleString()} codes generated${stopRef.current ? ' (stopped)' : ''}. Press Generate again for the rest.`,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not generate codes.');
-      setStock({ available: data.available, sold: data.sold });
-      onCount(data.available.length);
-      setMessage({ kind: 'ok', text: `${data.codes.length} new code${data.codes.length === 1 ? '' : 's'} generated${data.failed ? ` (${data.failed} failed)` : ''}.` });
     } catch (err) {
-      setMessage({ kind: 'error', text: err instanceof Error ? err.message : 'Could not generate codes.' });
+      const why = err instanceof Error ? err.message : 'Could not generate codes.';
+      setMessage({ kind: 'error', text: made ? `${made.toLocaleString()} of ${total.toLocaleString()} codes generated, then it stopped: ${why}` : why });
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -463,12 +494,19 @@ function SpydaCodes({ productId, password, onCount }: { productId: string; passw
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         <label htmlFor="gen-count" className="sr-only">How many codes</label>
-        <input id="gen-count" type="number" min={1} max={20} className="adm-input" style={{ width: 90 }} value={count} onChange={(e) => setCount(e.target.value)} />
+        <input id="gen-count" type="number" min={1} max={MAX_CODES_PER_RUN} inputMode="numeric" className="adm-input" style={{ width: 110 }} value={count} onChange={(e) => setCount(e.target.value)} disabled={busy} />
         <button type="button" className="btn btn-pink btn-sm-adm" disabled={busy} onClick={generate}>
           {busy ? <RefreshCw size={14} className="spin" /> : <KeyRound size={14} />} {busy ? 'Generating…' : 'Generate codes'}
         </button>
-        <span className="adm-hint">Spyda creates real codes; each sale hands out one. Up to 20 at a time.</span>
+        {busy && <button type="button" className="btn btn-ghost-adm btn-sm-adm" onClick={() => { stopRef.current = true; }}>Stop</button>}
+        <span className="adm-hint">Spyda creates real codes; each sale hands out one. Any amount up to {MAX_CODES_PER_RUN.toLocaleString()}.</span>
       </div>
+      {progress && (
+        <div className="adm-progress" role="progressbar" aria-label="Generating codes" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
+          <div className="adm-progress-bar"><span style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} /></div>
+          <span>{progress.done.toLocaleString()} of {progress.total.toLocaleString()} codes</span>
+        </div>
+      )}
       {message && <p className={message.kind === 'ok' ? 'adm-hint' : 'form-error'} role="status" style={message.kind === 'ok' ? { color: '#1fa463', fontWeight: 600 } : undefined}>{message.text}</p>}
       {stock && stock.available.length > 0 && (
         <ul style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: 0, padding: 0, listStyle: 'none' }} aria-label="Codes ready to sell">

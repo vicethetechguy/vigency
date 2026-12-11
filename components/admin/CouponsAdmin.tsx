@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Ban, Check, Copy, Plus, RefreshCw, RotateCcw, Search, Ticket, Trash2, X } from 'lucide-react';
 import type { Coupon, CouponKind } from '@/lib/coupons';
@@ -11,6 +11,8 @@ type Target = { kind: CouponKind; id: string; title: string; price: number; labe
 type Filter = 'all' | 'unused' | 'used' | 'off';
 
 const naira = (n: number) => `₦${n.toLocaleString()}`;
+const CHUNK = 200; // per request; matches MAX_CODES_PER_BATCH in lib/coupons.ts
+const MAX_RUN = 1000;
 
 function CopyBtn({ text, label = 'Copy' }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -86,6 +88,8 @@ export function CouponsAdmin({ password }: { password: string }) {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
   const [fresh, setFresh] = useState<Coupon[]>([]);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const stopRef = useRef(false);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [busy, setBusy] = useState('');
@@ -116,27 +120,45 @@ export function CouponsAdmin({ password }: { password: string }) {
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!target) return setFormError('Pick a product or course first.');
+    const total = Math.round(Number(count));
+    if (!(total >= 1 && total <= MAX_RUN)) return setFormError(`Make between 1 and ${MAX_RUN.toLocaleString()} codes.`);
     setSaving(true);
     setFormError('');
+    stopRef.current = false;
+    const batchId = Math.random().toString(36).slice(2, 10);
+    const made: Coupon[] = [];
+    setProgress({ done: 0, total });
     try {
-      const res = await fetch('/api/admin/coupons', {
-        method: 'POST',
-        headers: auth,
-        body: JSON.stringify({ kind: target.kind, targetId: target.id, count: Number(count), maxUses: Number(maxUses), note }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Could not create the codes.');
-      setFresh(data.coupons);
-      setCoupons((list) => [...data.coupons, ...list]);
+      // Back-to-back requests so any amount works.
+      while (made.length < total && !stopRef.current) {
+        const res = await fetch('/api/admin/coupons', {
+          method: 'POST',
+          headers: auth,
+          body: JSON.stringify({ kind: target.kind, targetId: target.id, count: Math.min(CHUNK, total - made.length), maxUses: Number(maxUses), note, batchId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not create the codes.');
+        if (!data.coupons.length) break;
+        made.push(...data.coupons);
+        setProgress({ done: made.length, total });
+      }
+      setFresh(made);
+      setCoupons((list) => [...made, ...list]);
       setCreating(false);
       setTarget(null);
       setCount('1');
       setMaxUses('1');
       setNote('');
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not create the codes.');
+      const why = err instanceof Error ? err.message : 'Could not create the codes.';
+      if (made.length) {
+        setFresh(made);
+        setCoupons((list) => [...made, ...list]);
+      }
+      setFormError(made.length ? `${made.length} of ${total} codes made, then it stopped: ${why}` : why);
     } finally {
       setSaving(false);
+      setProgress(null);
     }
   };
 
@@ -216,8 +238,8 @@ export function CouponsAdmin({ password }: { password: string }) {
                 </div>
                 <div className="adm-field">
                   <label htmlFor="cp-count" className="adm-label">How many codes</label>
-                  <input id="cp-count" type="number" min={1} max={50} step={1} inputMode="numeric" className="adm-input" value={count} onChange={(e) => setCount(e.target.value)} required />
-                  <p className="adm-hint">One per buyer. Up to 50 at a time.</p>
+                  <input id="cp-count" type="number" min={1} max={MAX_RUN} step={1} inputMode="numeric" className="adm-input" value={count} onChange={(e) => setCount(e.target.value)} required />
+                  <p className="adm-hint">One per buyer. Any amount up to {MAX_RUN.toLocaleString()}.</p>
                 </div>
                 <div className="adm-field">
                   <label htmlFor="cp-uses" className="adm-label">Uses per code</label>
@@ -230,9 +252,19 @@ export function CouponsAdmin({ password }: { password: string }) {
                 </div>
               </div>
             </div>
+            {progress && (
+              <div className="adm-progress" style={{ padding: '0 20px 12px' }} role="progressbar" aria-label="Creating codes" aria-valuemin={0} aria-valuemax={progress.total} aria-valuenow={progress.done}>
+                <div className="adm-progress-bar"><span style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} /></div>
+                <span>{progress.done.toLocaleString()} of {progress.total.toLocaleString()} codes</span>
+              </div>
+            )}
             <div className="adm-form-foot">
               {formError && <p className="form-error" role="alert">{formError}</p>}
-              <button type="button" className="btn btn-ghost-adm" onClick={() => setCreating(false)}>Cancel</button>
+              {saving ? (
+                <button type="button" className="btn btn-ghost-adm" onClick={() => { stopRef.current = true; }}>Stop</button>
+              ) : (
+                <button type="button" className="btn btn-ghost-adm" onClick={() => setCreating(false)}>Cancel</button>
+              )}
               <button type="submit" disabled={saving || !target} className="btn btn-ink">{saving ? 'Creating…' : `Create ${Number(count) > 1 ? `${count} codes` : 'code'}`}</button>
             </div>
           </motion.form>
@@ -248,7 +280,7 @@ export function CouponsAdmin({ password }: { password: string }) {
               <button type="button" onClick={() => setFresh([])} className="round-btn" aria-label="Dismiss"><X size={16} /></button>
             </div>
           </div>
-          <div className="adm-fresh-codes">
+          <div className="adm-fresh-codes" style={{ maxHeight: 260, overflowY: 'auto' }}>
             {fresh.map((c) => <code key={c.code} className="adm-code">{c.code}</code>)}
           </div>
           <p className="adm-hint adm-pad" style={{ paddingTop: 0 }}>Send the buyer their code. They go to vigencypromo.xyz/dashboard, sign in and enter it under &ldquo;Redeem a code&rdquo;.</p>

@@ -12,21 +12,33 @@ import { generateSpydaCoupon, SpydaError } from './spyda';
 
 const stockKey = (id: string) => `spyda:stock:${id}`;
 const soldKey = (id: string) => `spyda:sold:${id}`;
-export const MAX_CODES_PER_BATCH = 20;
+/** Codes per server request (kept small so one request never times out). */
+export const MAX_CODES_PER_BATCH = 25;
+/** The admin page sends requests back to back up to this many in one go. */
+export const MAX_CODES_PER_RUN = 1000;
+/** Codes requested from Spyda at the same time. */
+const PARALLEL = 5;
 
 /** Generates `count` codes with Spyda and adds them to the card's stock. Returns the new codes. */
 export async function generateStock(productId: string, credits: number, count: number, creditKind?: string): Promise<{ codes: string[]; failed: number; reason?: string }> {
   const n = Math.max(1, Math.min(MAX_CODES_PER_BATCH, Math.round(count)));
   const codes: string[] = [];
   let reason: string | undefined;
-  for (let i = 0; i < n; i++) {
+  const one = async () => {
     try {
       const coupon = await generateSpydaCoupon(credits, creditKind);
       if (coupon?.code) codes.push(coupon.code);
+      return true;
     } catch (error) {
       console.error('Spyda code generation failed', error);
       reason ??= error instanceof SpydaError ? error.message : 'Spyda could not create the code.';
-      if (i === 0) break; // the first one failing usually means Spyda is not set up; stop early
+      return false;
+    }
+  };
+  // The first on its own: if it fails, Spyda usually isn't set up, so stop early.
+  if (await one()) {
+    for (let done = 1; done < n; done += PARALLEL) {
+      await Promise.all(Array.from({ length: Math.min(PARALLEL, n - done) }, one));
     }
   }
   if (codes.length) await redisCommand(['RPUSH', stockKey(productId), ...codes]);

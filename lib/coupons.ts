@@ -37,7 +37,10 @@ export type Coupon = {
   redemptions: CouponRedemption[];
 };
 
-export const MAX_CODES_PER_BATCH = 50;
+/** Codes per server request; the admin page sends requests back to back for more. */
+export const MAX_CODES_PER_BATCH = 200;
+/** Most codes the admin can ask for in one go. */
+export const MAX_CODES_PER_RUN = 1000;
 export const MAX_USES_PER_CODE = 1000;
 
 const key = (code: string) => `coupon:${code}`;
@@ -85,10 +88,11 @@ async function findTarget(kind: CouponKind, id: string): Promise<{ title: string
   return b ? { title: b.title, price: b.price } : null;
 }
 
-export async function createCoupons(opts: { kind: CouponKind; targetId: string; count: number; maxUses: number; note: string }): Promise<Coupon[]> {
+export async function createCoupons(opts: { kind: CouponKind; targetId: string; count: number; maxUses: number; note: string; batchId?: string }): Promise<Coupon[]> {
   const target = await findTarget(opts.kind, opts.targetId);
   if (!target) throw new Error('TARGET_NOT_FOUND');
-  const batchId = crypto.randomUUID().slice(0, 8);
+  // Requests that belong to one run share a batch.
+  const batchId = opts.batchId && /^[a-z0-9-]{4,40}$/i.test(opts.batchId) ? opts.batchId : crypto.randomUUID().slice(0, 8);
   const now = Date.now();
   const made: Coupon[] = [];
   for (let i = 0; i < opts.count; i++) {

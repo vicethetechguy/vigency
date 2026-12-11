@@ -547,3 +547,8 @@ select.adm-input { appearance: none; background-image: linear-gradient(45deg, tr
 .adm-fresh-codes { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 20px 14px; }
 .adm-fresh-codes .adm-code { font-size: 15px; padding: 8px 12px; }
 .adm-coupon-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid rgba(11, 11, 12, 0.06); }
+
+/* ---------- Progress while generating many codes ---------- */
+.adm-progress { display: flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 600; color: #6b6b72; }
+.adm-progress-bar { flex: 1; height: 8px; border-radius: 999px; background: rgba(11, 11, 12, 0.08); overflow: hidden; }
+.adm-progress-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e91eae, #b05cff); transition: width 0.3s ease; }
