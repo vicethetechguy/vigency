@@ -34,6 +34,8 @@ export type Order = {
   /** Message from the admin to the buyer, e.g. access details. */
   note?: string;
   deliveredAt?: number;
+  /** Set when the order came from a coupon code instead of Paystack. */
+  coupon?: string;
 };
 
 const key = (ref: string) => `order:${ref}`;

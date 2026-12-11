@@ -60,6 +60,7 @@ export default async function Page({ searchParams }: Props) {
     creditKind: o.creditKind ?? 'ai',
     downloadUrl: o.downloadUrl ?? null,
     note: o.note ?? null,
+    coupon: o.coupon ?? null,
   }));
   const courses: DashboardCourse[] = (
     await Promise.all(
@@ -79,6 +80,7 @@ export default async function Page({ searchParams }: Props) {
           amountNGN: e.amountNGN,
           paidAt: e.paidAt,
           reference: e.reference,
+          coupon: e.coupon ?? null,
         };
       })
     )

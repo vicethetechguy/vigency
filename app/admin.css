@@ -523,3 +523,27 @@ select.adm-input { appearance: none; background-image: linear-gradient(45deg, tr
 /* Let dropdown panels spill out of forms instead of being clipped. */
 .panel.adm-form { overflow: visible; }
 .panel.adm-form > .panel-head { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+
+/* ---------- Coupons ---------- */
+.adm-pick { display: grid; gap: 10px; }
+.adm-pick-search { position: relative; }
+.adm-pick-search svg { position: absolute; left: 14px; top: 50%; translate: 0 -50%; opacity: 0.55; pointer-events: none; }
+.adm-pick-search .adm-input { padding-left: 40px; }
+.adm-pick-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.adm-pick-list button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 8px 12px;
+  border: 1px solid rgba(11, 11, 12, 0.08); border-radius: 14px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+}
+.adm-pick-list button:hover { border-color: #0b0b0c; background: #fafaf7; }
+.adm-pick-list button:active { transform: scale(0.99); }
+.adm-pick-title { flex: 1; min-width: 0; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-pick-price { font-weight: 700; font-size: 13.5px; }
+.adm-pick-chosen { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fdf2fa; border: 1.5px solid #e91eae; }
+.adm-pick-chosen div { display: grid; gap: 2px; min-width: 0; }
+.adm-pick-chosen strong { font-size: 15px; }
+.adm-pick-chosen span { font-size: 12.5px; color: #6b6b72; }
+.adm-fresh { border: 1.5px solid #e91eae; }
+.adm-fresh-codes { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 20px 14px; }
+.adm-fresh-codes .adm-code { font-size: 15px; padding: 8px 12px; }
+.adm-coupon-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid rgba(11, 11, 12, 0.06); }

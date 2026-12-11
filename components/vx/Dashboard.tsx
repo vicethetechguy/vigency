@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Copy, GraduationCap, ShoppingBag, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronDown, Copy, GraduationCap, RefreshCw, ShoppingBag, Sparkles, Ticket } from "lucide-react";
 import { CATEGORY_LABEL, type Delivery, type ProductCategory } from "@/lib/product-types";
 import { StripeLink } from "@/components/StripeTransition";
 import { SKILL_ICONS } from "@/components/skillIcons";
@@ -27,6 +28,7 @@ export type DashboardCourse = {
   amountNGN: number;
   paidAt: number;
   reference: string;
+  coupon: string | null;
 };
 
 export type DashboardOrder = {
@@ -42,6 +44,7 @@ export type DashboardOrder = {
   creditKind: "ai" | "download";
   downloadUrl: string | null;
   note: string | null;
+  coupon: string | null;
 };
 
 /** Class start in Lagos time (classes start 9am WAT). */
@@ -149,7 +152,7 @@ function CourseTicket({ c, now, index }: { c: DashboardCourse; now: number | nul
         <div className="vx-ticket-cut" aria-hidden="true" />
         <div className="vx-ticket-bottom">
           <div>
-            <strong className="vx-ticket-price">{formatPrice(c.amountNGN)}</strong>
+            <strong className="vx-ticket-price">{c.coupon ? "Redeemed" : formatPrice(c.amountNGN)}</strong>
             <small>{[c.duration, c.schedule].filter(Boolean).join(" · ") || "Paid · enrolled"}</small>
           </div>
           {c.waitingRoomUrl ? (
@@ -213,7 +216,7 @@ function OrderCard({ o, index }: { o: DashboardOrder; index: number }) {
         <span className="vx-tag is-soft">{CATEGORY_LABEL[o.category]}</span>
       </div>
       <h3>{o.productTitle}</h3>
-      <p className="vx-order-meta">{formatPrice(o.amountNGN)} · {new Date(o.paidAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+      <p className="vx-order-meta">{o.coupon ? "Redeemed with a code" : formatPrice(o.amountNGN)} · {new Date(o.paidAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
       {o.code && o.delivery === "spyda_code" && <ScratchCode code={o.code} credits={o.credits} kind={o.creditKind} storageKey={`vg_scratched_${o.reference}`} />}
       {o.code && o.delivery !== "spyda_code" && <CopyCode code={o.code} />}
       {o.downloadUrl && (
@@ -260,6 +263,95 @@ function WeekStrip({ courses, now }: { courses: DashboardCourse[]; now: number }
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+/** Codes bought from a Vigency admin (paid by transfer or cash) unlock a product or course here. */
+function RedeemCard() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Arriving from "Redeem your code" on a payment sheet: jump here and focus the box.
+  useEffect(() => {
+    if (params.get("redeem")) {
+      inputRef.current?.scrollIntoView({ block: "center" });
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  }, [params]);
+
+  const redeem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim() || busy) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not redeem this code.");
+      setMsg({
+        ok: true,
+        text:
+          data.kind === "course"
+            ? `You’re in! ${data.title} is now in your courses below.`
+            : data.delivered
+              ? `Done! ${data.title} is ready in your purchases below.`
+              : `Done! We’re preparing ${data.title}; it will appear in your purchases below.`,
+      });
+      setCode("");
+      router.refresh();
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof Error ? err.message : "Could not redeem this code." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="vx-redeem" aria-labelledby="redeem-title" id="redeem">
+      <div className="vx-redeem-head">
+        <span className="vx-redeem-icon" aria-hidden="true"><Ticket size={18} /></span>
+        <div>
+          <h2 id="redeem-title">Redeem a code</h2>
+          <p>Bought from a Vigency admin? Enter your code to unlock it.</p>
+        </div>
+      </div>
+      <form onSubmit={redeem} className="vx-redeem-form">
+        <label htmlFor="redeem-code" className="vx-sr">Coupon code</label>
+        <input
+          ref={inputRef}
+          id="redeem-code"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="VG-ABCD-EFGH"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={20}
+        />
+        <button type="submit" className="vx-pill-btn" disabled={busy || !code.trim()}>
+          {busy ? <RefreshCw size={16} className="spin" aria-hidden="true" /> : null}
+          {busy ? "Checking…" : "Redeem"}
+        </button>
+      </form>
+      <AnimatePresence>
+        {msg && (
+          <motion.p
+            key={msg.text}
+            className={msg.ok ? "vx-success" : "vx-error"}
+            role={msg.ok ? "status" : "alert"}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+          >
+            {msg.text}
+          </motion.p>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -373,6 +465,7 @@ export function Dashboard({
               {next && <p className="vx-stat-foot">{next.c.title} · {formatStartDate(next.c.startDate)}</p>}
             </motion.section>
 
+            <RedeemCard />
             {now !== null && <WeekStrip courses={courses} now={now} />}
           </div>
 

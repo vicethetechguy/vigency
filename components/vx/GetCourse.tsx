@@ -3,8 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Lock, RefreshCw, X } from "lucide-react";
-import { useStripeNav } from "@/components/StripeTransition";
+import { Lock, RefreshCw, Ticket, X } from "lucide-react";
+import { StripeLink, useStripeNav } from "@/components/StripeTransition";
 import type { Course } from "@/lib/courses";
 import { isBuyable } from "@/lib/courses";
 import { formatPrice, formatStartDate } from "@/lib/bootcamp-format";
@@ -145,7 +145,10 @@ function CheckoutSheet({ course, email, onClose }: { course: Course; email: stri
             {paying ? "Opening secure checkout…" : free ? "Enrol for free" : `Pay ${formatPrice(course.price)}`}
           </button>
           {!free && (
-            <p className="vx-secure"><Lock size={13} aria-hidden="true" /> Secured by Paystack. Card, bank transfer and USSD.</p>
+            <>
+              <p className="vx-secure"><Lock size={13} aria-hidden="true" /> Secured by Paystack. Card, bank transfer and USSD.</p>
+              <StripeLink href="/dashboard?redeem=1" className="vx-redeem-link"><Ticket size={14} aria-hidden="true" /> Paid a Vigency admin directly? Redeem your code</StripeLink>
+            </>
           )}
         </div>
       </motion.div>

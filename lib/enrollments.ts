@@ -18,6 +18,8 @@ export type Enrollment = {
   courseTitle: string;
   amountNGN: number;
   paidAt: number;
+  /** Set when the enrolment came from a coupon code instead of Paystack. */
+  coupon?: string;
 };
 
 export async function recordEnrollment(e: Enrollment): Promise<boolean> {

@@ -3,8 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Lock, RefreshCw, X } from "lucide-react";
-import { useStripeNav } from "@/components/StripeTransition";
+import { Lock, RefreshCw, Ticket, X } from "lucide-react";
+import { StripeLink, useStripeNav } from "@/components/StripeTransition";
 import { formatPrice } from "@/lib/bootcamp-format";
 import { CATEGORY_LABEL, type PublicProduct } from "@/lib/product-types";
 import { deliveryText } from "@/lib/product-media";
@@ -123,6 +123,7 @@ function Sheet({ product, email, onClose }: { product: PublicProduct; email: str
             {paying ? "Opening secure checkout…" : `Pay ${formatPrice(product.price)}`}
           </button>
           <p className="vx-secure"><Lock size={13} aria-hidden="true" /> Secured by Paystack. Card, bank transfer and USSD.</p>
+          <StripeLink href="/dashboard?redeem=1" className="vx-redeem-link"><Ticket size={14} aria-hidden="true" /> Paid a Vigency admin directly? Redeem your code</StripeLink>
         </div>
       </motion.div>
     </>

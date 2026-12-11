@@ -16,8 +16,9 @@ import { EnrollmentsAdmin } from '@/components/admin/EnrollmentsAdmin';
 import { SystemCheck } from '@/components/admin/SystemCheck';
 import { ShopAdmin } from '@/components/admin/ShopAdmin';
 import { OrdersAdmin } from '@/components/admin/OrdersAdmin';
+import { CouponsAdmin } from '@/components/admin/CouponsAdmin';
 
-type Tab = 'works' | 'bootcamps' | 'shop' | 'blog' | 'reviews' | 'orders' | 'enrollments' | 'payments' | 'referrals' | 'settings';
+type Tab = 'works' | 'bootcamps' | 'shop' | 'blog' | 'reviews' | 'orders' | 'coupons' | 'enrollments' | 'payments' | 'referrals' | 'settings';
 
 const NAV: { group: string; items: { id: Tab; label: string; icon: typeof Images }[] }[] = [
   {
@@ -34,6 +35,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: typeof Images
     group: 'Business',
     items: [
       { id: 'orders', label: 'Orders', icon: ShoppingBag },
+      { id: 'coupons', label: 'Coupons', icon: Ticket },
       { id: 'enrollments', label: 'Enrolments', icon: GraduationCap },
       { id: 'payments', label: 'Spyda payments', icon: CreditCard },
       { id: 'referrals', label: 'Referrals', icon: Users },
@@ -473,6 +475,9 @@ export default function AdminPage() {
           )}
           {activeTab === 'orders' && (
             <Page key="orders" id="orders"><OrdersAdmin password={password} /></Page>
+          )}
+          {activeTab === 'coupons' && (
+            <Page key="coupons" id="coupons"><CouponsAdmin password={password} /></Page>
           )}
           {activeTab === 'blog' && (
             <Page key="blog" id="blog"><BlogAdmin password={password} /></Page>
