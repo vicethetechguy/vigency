@@ -110,3 +110,54 @@ export async function spydaReachable(): Promise<{ ok: true } | { ok: false; deta
     return { ok: false, detail: error instanceof Error ? (error.cause instanceof Error ? error.cause.message : error.message) : String(error) };
   }
 }
+
+export type SpydaCodeState = { state: 'unused' | 'used' | 'unknown'; usedAt?: string };
+
+const USED_STATUSES = new Set(['used', 'redeemed', 'claimed', 'consumed', 'inactive', 'spent', 'funded']);
+
+/** Reads one Spyda coupon row and decides whether it has been redeemed in Spyda. */
+function readState(row: Record<string, unknown>): SpydaCodeState {
+  const when = [row.redeemed_at, row.used_at, row.claimed_at, row.consumed_at].find((v) => typeof v === 'string' && v) as string | undefined;
+  const flag = [row.is_used, row.used, row.redeemed, row.is_redeemed, row.claimed].some((v) => v === true);
+  const by = [row.redeemed_by, row.used_by, row.claimed_by].some((v) => v !== null && v !== undefined && v !== '');
+  const status = typeof row.status === 'string' ? row.status.toLowerCase() : '';
+  const usesLeft = typeof row.uses_left === 'number' ? row.uses_left : typeof row.remaining_uses === 'number' ? row.remaining_uses : null;
+  if (when || flag || by || USED_STATUSES.has(status) || usesLeft === 0) return { state: 'used', usedAt: when };
+  return { state: 'unused' };
+}
+
+/**
+ * Asks Spyda (read only) whether each code has been redeemed there.
+ * Looks codes up in Spyda's coupon table (SPYDA_COUPON_TABLE, default "coupons").
+ * Anything Spyda can't answer comes back "unknown", and the page shows the code as before.
+ */
+export async function spydaCodeStates(codes: string[]): Promise<Record<string, SpydaCodeState>> {
+  const out: Record<string, SpydaCodeState> = Object.fromEntries(codes.map((c) => [c, { state: 'unknown' } as SpydaCodeState]));
+  if (!codes.length) return out;
+  let settings: { url: string; key: string };
+  try {
+    settings = spydaSettings();
+  } catch {
+    return out;
+  }
+  const table = (process.env.SPYDA_COUPON_TABLE || 'coupons').replace(/[^a-z0-9_]/gi, '');
+  const list = codes.map((c) => `"${c.replace(/["\\]/g, '')}"`).join(',');
+  try {
+    const res = await fetch(`${settings.url}/rest/v1/${table}?select=*&code=in.(${encodeURIComponent(list)})`, {
+      headers: { apikey: settings.key, Authorization: `Bearer ${settings.key}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) {
+      console.error(`Spyda coupon lookup failed: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+      return out;
+    }
+    const rows = (await res.json()) as Record<string, unknown>[];
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (typeof row.code === 'string' && row.code in out) out[row.code] = readState(row);
+    }
+  } catch (error) {
+    console.error('Spyda coupon lookup failed', error);
+  }
+  return out;
+}

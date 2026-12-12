@@ -6,6 +6,7 @@ import { confirmCoursePayment } from "@/lib/course-payments";
 import { getUserEnrollments } from "@/lib/enrollments";
 import { getUserOrders } from "@/lib/orders";
 import { confirmProductPayment } from "@/lib/product-payments";
+import { spydaUsage } from "@/lib/spyda-usage";
 import { Dashboard, type DashboardCourse, type DashboardOrder } from "@/components/vx/Dashboard";
 
 export const dynamic = "force-dynamic";
@@ -46,7 +47,10 @@ export default async function Page({ searchParams }: Props) {
   }
 
   const enrollments = await getUserEnrollments(user.id).catch(() => []);
-  const orders: DashboardOrder[] = (await getUserOrders(user.id).catch(() => [])).map((o) => ({
+  const rawOrders = await getUserOrders(user.id).catch(() => []);
+  // Has each Spyda code been redeemed in Spyda yet?
+  const usage = await spydaUsage(rawOrders.filter((o) => o.delivery === "spyda_code" && o.code).map((o) => o.code as string)).catch(() => ({}) as Awaited<ReturnType<typeof spydaUsage>>);
+  const orders: DashboardOrder[] = rawOrders.map((o) => ({
     reference: o.reference,
     productTitle: o.productTitle,
     category: o.category,
@@ -61,6 +65,8 @@ export default async function Page({ searchParams }: Props) {
     downloadUrl: o.downloadUrl ?? null,
     note: o.note ?? null,
     coupon: o.coupon ?? null,
+    spydaUsed: o.code ? usage[o.code]?.state === "used" : false,
+    spydaUsedAt: o.code ? usage[o.code]?.usedAt ?? null : null,
   }));
   const courses: DashboardCourse[] = (
     await Promise.all(

@@ -236,7 +236,7 @@ export function ScratchCode({ code, credits, kind = "ai", storageKey }: { code: 
           <>
             <span className="vx-muted" style={{ fontSize: 13 }}>Scratch the silver strip with your finger or mouse.</span>
             <button type="button" className="vx-link-btn" onClick={reveal}>
-              <Eye size={13} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 4 }} />Reveal without scratching
+              <Eye size={14} aria-hidden="true" /><span>Reveal without scratching</span>
             </button>
           </>
         )}

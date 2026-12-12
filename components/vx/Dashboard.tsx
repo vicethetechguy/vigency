@@ -45,6 +45,9 @@ export type DashboardOrder = {
   downloadUrl: string | null;
   note: string | null;
   coupon: string | null;
+  /** The code has been redeemed in Spyda. */
+  spydaUsed: boolean;
+  spydaUsedAt: string | null;
 };
 
 /** Class start in Lagos time (classes start 9am WAT). */
@@ -204,20 +207,40 @@ function CourseTicket({ c, now, index }: { c: DashboardCourse; now: number | nul
 
 function OrderCard({ o, index }: { o: DashboardOrder; index: number }) {
   const delivered = o.status === "delivered";
+  const used = o.delivery === "spyda_code" && o.spydaUsed;
   return (
     <motion.article
-      className="vx-order"
+      className={`vx-order${used ? " is-used" : ""}`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: EASE, delay: 0.1 + index * 0.06 }}
     >
       <div className="vx-order-top">
-        <span className={`vx-tag ${delivered ? "is-ok" : "is-wait"}`}><span className="vx-tag-dot" aria-hidden="true" /> {delivered ? "Delivered" : "Processing"}</span>
+        {used ? (
+          <span className="vx-tag is-used"><Check size={13} aria-hidden="true" /> Used in Spyda</span>
+        ) : (
+          <span className={`vx-tag ${delivered ? "is-ok" : "is-wait"}`}><span className="vx-tag-dot" aria-hidden="true" /> {delivered ? "Delivered" : "Processing"}</span>
+        )}
         <span className="vx-tag is-soft">{CATEGORY_LABEL[o.category]}</span>
       </div>
       <h3>{o.productTitle}</h3>
       <p className="vx-order-meta">{o.coupon ? "Redeemed with a code" : formatPrice(o.amountNGN)} · {new Date(o.paidAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
-      {o.code && o.delivery === "spyda_code" && <ScratchCode code={o.code} credits={o.credits} kind={o.creditKind} storageKey={`vg_scratched_${o.reference}`} />}
+      {used && o.code && (
+        <div className="vx-used">
+          <span className="vx-used-icon" aria-hidden="true"><Check size={18} /></span>
+          <div>
+            <b>{o.credits.toLocaleString()} {o.creditKind === "download" ? "download" : "AI"} credits added to Spyda</b>
+            <span>
+              {o.spydaUsedAt
+                ? `Redeemed ${new Date(o.spydaUsedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}. `
+                : ""}
+              This code can’t be used again.
+            </span>
+            <s className="vx-used-code">{o.code}</s>
+          </div>
+        </div>
+      )}
+      {!used && o.code && o.delivery === "spyda_code" && <ScratchCode code={o.code} credits={o.credits} kind={o.creditKind} storageKey={`vg_scratched_${o.reference}`} />}
       {o.code && o.delivery !== "spyda_code" && <CopyCode code={o.code} />}
       {o.downloadUrl && (
         <a href={o.downloadUrl} {...external} className="vx-pill-btn is-block">Open your download <ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -398,7 +421,8 @@ export function Dashboard({
   const [filter, setFilter] = useState<Filter>("all");
   const first = user.name.split(" ")[0] || "there";
 
-  const credits = orders.filter((o) => o.delivery === "spyda_code" && o.status === "delivered").reduce((n, o) => n + (o.credits || 0), 0);
+  // Credits still waiting to be redeemed in Spyda.
+  const credits = orders.filter((o) => o.delivery === "spyda_code" && o.status === "delivered" && !o.spydaUsed).reduce((n, o) => n + (o.credits || 0), 0);
   const next = useMemo(() => {
     if (now === null) return null;
     return courses
@@ -482,7 +506,7 @@ export function Dashboard({
                 <ul className="vx-stat-list">
                   <li><span aria-hidden="true"><GraduationCap size={16} /></span><div><b>{courses.length}</b><small>Courses</small></div></li>
                   <li><span aria-hidden="true"><ShoppingBag size={16} /></span><div><b>{orders.length}</b><small>Purchases</small></div></li>
-                  <li><span aria-hidden="true"><Sparkles size={16} /></span><div><b>{credits.toLocaleString()}</b><small>Spyda credits</small></div></li>
+                  <li><span aria-hidden="true"><Sparkles size={16} /></span><div><b>{credits.toLocaleString()}</b><small>Credits to use</small></div></li>
                 </ul>
               </div>
               {next && <p className="vx-stat-foot">{next.c.title} · {formatStartDate(next.c.startDate)}</p>}
