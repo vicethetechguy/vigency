@@ -267,6 +267,26 @@ function WeekStrip({ courses, now }: { courses: DashboardCourse[]; now: number }
   );
 }
 
+/**
+ * Shapes whatever is typed or pasted into VG-XXXX-XXXX, adding the dashes
+ * itself. "3r62abcd", "vg3r62abcd" and "VG-3R62-ABCD" all become VG-3R62-ABCD.
+ * While deleting, no dash is added at the end, so Backspace never gets stuck.
+ */
+function formatCoupon(value: string, deleting: boolean): string {
+  let raw = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!raw) return "";
+  if (raw === "V") return "V";
+  // Typed without the prefix: add it for them.
+  raw = raw.startsWith("VG") ? raw.slice(2) : raw;
+  const body = raw.slice(0, 8);
+  let out = "VG-";
+  if (!body) return deleting ? "VG" : out;
+  out += body.slice(0, 4);
+  if (body.length > 4) out += "-" + body.slice(4);
+  else if (body.length === 4 && !deleting) out += "-";
+  return out;
+}
+
 /** Codes bought from a Vigency admin (paid by transfer or cash) unlock a product or course here. */
 function RedeemCard() {
   const router = useRouter();
@@ -326,12 +346,15 @@ function RedeemCard() {
           ref={inputRef}
           id="redeem-code"
           value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          onChange={(e) => {
+            const deleting = ((e.nativeEvent as InputEvent).inputType ?? "").startsWith("delete");
+            setCode(formatCoupon(e.target.value, deleting));
+          }}
+          inputMode="text"
           placeholder="VG-ABCD-EFGH"
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          maxLength={20}
         />
         <button type="submit" className="vx-pill-btn" disabled={busy || !code.trim()}>
           {busy ? <RefreshCw size={16} className="spin" aria-hidden="true" /> : null}
