@@ -908,16 +908,6 @@
 .vx .zc-pill { background: rgba(249, 200, 14, 0.3); color: var(--ink); }
 
 /* ---------- Stripe page wipe (components/StripeTransition.tsx) ---------- */
-.stripe-wipe { position: fixed; inset: 0; z-index: 200; overflow: hidden; pointer-events: all; }
-.stripe-wipe span {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -35vw;
-  width: 170vw;
-  clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
-  will-change: transform;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .vx-marquee-track { animation: none; }
